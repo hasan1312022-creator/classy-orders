@@ -606,7 +606,7 @@ async function returnPieces(id){
   const {error}=await sb.from("orders").update({lines:nl,items:nl.length?nl.map(x=>x.brand+" "+x.color+" × "+x.q).join("، "):"— كل القطع رجعت",notes:((o.notes||"")+"\nمرتجع جزئي: "+back.join("، ")).trim()}).eq("id",id);
   alert(error?"فشل الإرجاع":"تم إرجاع القطع للمخزون: "+back.join("، "));await load();render();
 }
-function zonesView(){return `<div class="card"><b>أسعار الشحن</b><label>بحث</label><input id="zq" placeholder="اسم المنطقة"><div class="row" style="margin-top:8px"><input id="zan" placeholder="منطقة جديدة"><input id="zaf" type="number" inputmode="decimal" placeholder="السعر" style="max-width:100px"><button class="btn" id="zadd" style="margin:0">إضافة</button></div><div class="m" id="zmsg"></div></div><div class="card">${S.zones.map(z=>`<div class="row" data-zs="${qa(z.name)}" style="margin-bottom:6px;flex-wrap:nowrap"><input data-zn="${z.id}" value="${qa(z.name)}"><input type="number" inputmode="decimal" data-zf="${z.id}" value="${z.fee}" style="max-width:90px"><button class="btn sec" style="margin:0;min-width:0;flex:0 0 auto" data-zd="${z.id}">✖</button></div>`).join("")}</div>`}
+function zonesView(){return `<div class="card"><b>أسعار الشحن</b><label>بحث</label><input id="zq" placeholder="اسم المنطقة"><div class="row" style="margin-top:8px"><input id="zan" placeholder="منطقة جديدة"><input id="zaf" type="number" inputmode="decimal" placeholder="السعر" style="max-width:100px"><button class="btn" id="zadd" style="margin:0">إضافة</button></div><div class="row" style="margin-top:10px"><label class="btn sec" style="margin:0;text-align:center">📥 رفع أسعار من إكسل<input type="file" id="zxl" accept=".xlsx,.xls,.csv" hidden></label><button class="btn sec" id="zdl" style="margin:0">📤 تنزيل الأسعار الحالية</button></div><div class="m" style="font-size:12px;margin-top:6px">الشيت: عمود للمنطقة وعمود للسعر (الصف الأول عناوين). المنطقة الموجودة بيتحدّث سعرها، والجديدة بتتضاف، ومفيش حاجة بتتمسح.</div><div class="m" id="zmsg"></div></div><div class="card">${S.zones.map(z=>`<div class="row" data-zs="${qa(z.name)}" style="margin-bottom:6px;flex-wrap:nowrap"><input data-zn="${z.id}" value="${qa(z.name)}"><input type="number" inputmode="decimal" data-zf="${z.id}" value="${z.fee}" style="max-width:90px"><button class="btn sec" style="margin:0;min-width:0;flex:0 0 auto" data-zd="${z.id}">✖</button></div>`).join("")}</div>`}
 function togRep(){const on=$("#f_rep").checked,pr=$("#f_price");$("#repbox").style.display=on?"":"none";if(on){pr.value=0;pr.disabled=true;drawLines("defs")}else pr.disabled=false;calc()}
 function defectView(){
   const by={},tot=S.defect.reduce((s,x)=>s+x.qty,0);S.defect.forEach(x=>(by[x.brand]=by[x.brand]||[]).push(x));
@@ -872,6 +872,27 @@ function bind(){
   on("[data-zn]","change",async e=>{const {error}=await sb.from("ship_zones").update({name:e.value.trim()}).eq("id",e.dataset.zn);e.style.borderColor=error?"var(--er)":"var(--ok)"});
   on("[data-zf]","change",async e=>{const {error}=await sb.from("ship_zones").update({fee:Number(e.value)||0}).eq("id",e.dataset.zf);e.style.borderColor=error?"var(--er)":"var(--ok)"});
   on("[data-zd]","click",async e=>{if(confirm("حذف المنطقة دي؟")){await sb.from("ship_zones").delete().eq("id",e.dataset.zd);re()}});
+  on("#zdl","click",async()=>{try{await xl();const ws=XLSX.utils.aoa_to_sheet([["المنطقة","السعر"],...S.zones.map(z=>[z.name,z.fee])]);ws["!cols"]=[{wch:28},{wch:10}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"أسعار الشحن");XLSX.writeFile(wb,"shipping-prices.xlsx")}catch(e){$("#zmsg").textContent="تعذر تجهيز الملف"}});
+  on("#zxl","change",async e=>{const f=e.files&&e.files[0];if(!f)return;const m=$("#zmsg");m.textContent="بقرا الملف...";
+    try{await xl();const wb=XLSX.read(await f.arrayBuffer()),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:""});
+      const nz=t=>String(t||"").replace(/[ً-ٟـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim().toLowerCase();
+      const ar=x=>String(x).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٫,]/g,".").replace(/[^\d.\-]/g,"");
+      const got=new Map(),bad=[];
+      rows.forEach((r,i)=>{const c=r.map(x=>String(x).trim());if(!c.some(Boolean))return;let ni=-1,fi=-1;
+        c.forEach((x,j)=>{if(!x)return;const v=ar(x);if(fi<0&&v!==""&&!isNaN(Number(v))&&/^[\d.\-]+$/.test(x.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٫,]/g,".").replace(/\s*(ج\.?م|جنيه|egp|le)\s*$/i,"").trim()))fi=j;else if(ni<0&&!/^[\d.\-\s]+$/.test(x))ni=j});
+        if(ni<0||fi<0){if(i>0||c.length<2)bad.push(i+1);return}
+        const fee=Number(ar(c[fi]));if(!(fee>=0)||!nz(c[ni])){bad.push(i+1);return}
+        got.set(nz(c[ni]),{name:c[ni].replace(/\s+/g," "),fee})});
+      if(!got.size){m.textContent="مفيش صفوف صالحة. لازم عمود للمنطقة وعمود للسعر.";return}
+      const ex=new Map(S.zones.map(z=>[nz(z.name),z])),upd=[],ins=[];let same=0;
+      got.forEach((v,k)=>{const z=ex.get(k);if(!z)ins.push(v);else if(Number(z.fee)!==v.fee)upd.push({id:z.id,fee:v.fee});else same++});
+      if(!upd.length&&!ins.length){m.textContent="كل الأسعار في الشيت زي الموجود، مفيش تغيير."+(bad.length?" (صفوف اتخطّت: "+bad.join("، ")+")":"");return}
+      if(!confirm("هيتحدّث سعر "+upd.length+" منطقة، وهتتضاف "+ins.length+" منطقة جديدة"+(same?"، و"+same+" زي ما هم":"")+(bad.length?"\nصفوف اتخطّت: "+bad.join("، "):"")+"\nنكمّل؟")){m.textContent="اتلغى.";return}
+      let fail=0;
+      for(const u of upd){const {error}=await sb.from("ship_zones").update({fee:u.fee}).eq("id",u.id);if(error)fail++}
+      if(ins.length){const {error}=await sb.from("ship_zones").insert(ins.map(v=>({name:v.name,fee:v.fee,sort:999})));if(error)fail+=ins.length}
+      const msg=fail?"تم مع "+fail+" فشل (ممكن اسم مكرر أو صلاحية)":"تم: تحديث "+upd.length+" وإضافة "+ins.length;await re();const m2=$("#zmsg");if(m2)m2.textContent=msg
+    }catch(x){m.textContent="تعذر قراءة الملف"}e.value=""});
   on("#zadd","click",async()=>{const n=$("#zan").value.trim(),f=Number($("#zaf").value);if(!n||$("#zaf").value===""||!(f>=0)){$("#zmsg").textContent="اكتب الاسم والسعر.";return}const {error}=await sb.from("ship_zones").insert({name:n,fee:f,sort:999});if(error){$("#zmsg").textContent="تعذر الإضافة (الاسم ممكن يكون موجود).";return}re()});
   on("[data-dq]","change",async e=>{const {error}=await sb.from("defect_stock").update({qty:Math.max(0,parseInt(e.value)||0)}).eq("id",e.dataset.dq);e.style.borderColor=error?"var(--er)":"var(--ok)"});
   on("#cmsg","input",e=>{S.cmsg=e.value;try{localStorage.setItem("cmsg",e.value)}catch(x){}});
