@@ -101,7 +101,7 @@ const ROLES={admin:"أدمن",mod:"مودريتور",ship:"مجهّز/شاحن",
 function PM(p){return S.role==="admin"||(S.perms||[]).includes(p)}
 const modSt=()=>S.role==="mod"&&PM("orders_edit")&&PM("status_change");
 const PERMS=[
- ["أوردرات",[["orders_add","إضافة أوردر جديد"],["orders_edit","تعديل الأوردرات (الحالة والبيانات والإلغاء)"]],["mod","ship"]],
+ ["أوردرات",[["orders_add","إضافة أوردر جديد"],["orders_edit","تعديل الأوردرات (الحالة والبيانات والإلغاء)"],["batch_print","طباعة بلايص الأوردرات مجمّعة (A4)"]],["mod","ship"]],
  ["حالة الأوردر",[["status_change","تغيير حالة الأوردر (جاري التجهيز، اتشحن، تم التسليم، مرتجع... زي الأدمن) — بتشتغل مع \"تعديل الأوردرات\""]],["mod"]],
  ["مخزون",[["stock_qty","تعديل كميات المخزون (عدسات وباور ومحاليل)"],["stock_add","إضافة براند/لون/صنف جديد"],["stock_import","رفع المخزون بشيت إكسل"],["stock_delete","مسح أصناف من المخزون"]],["mod","ship"]],
  ["أسعار",[["cost_view","رؤية أسعار الشراء"],["cost_edit","تعديل أسعار الشراء"],["zones_edit","تعديل أسعار الشحن"]],["mod","ship"]],
@@ -376,7 +376,7 @@ function formView(){
 function listView(){
   const r=S.role,foc=S.focus!=null,ids0=new Set(S.orders.map(o=>o.id)),base=foc?S.orders:S.q.length<2?[...(S.wait||[]).filter(o=>!ids0.has(o.id)),...S.orders]:S.orders,l=foc?base:base.filter(o=>(!S.fstat||o.status===S.fstat)&&(!S.src||o.source===S.src));
   let h=foc?`<div class="row"><button class="btn sec" data-unfocus>→ رجوع${S.back==="late"?" للمتأخرة":S.back==="kan"?" للمتابعة":""}</button></div><div style="height:6px"></div>`:`<div class="row"><div><label>من</label><input type="date" id="fd" value="${S.date}"></div><div><label>إلى</label><input type="date" id="fd2" value="${S.dto}"></div></div><div class="row"><div><label>الحالة</label><select id="fs"><option value="">الكل</option>${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${S.fstat===k?"selected":""}>${v}</option>`).join("")}</select></div></div><div class="row"><div><label>المصدر</label><select id="fsrc"><option value="">الكل</option>${Object.entries(SRC).map(([k,v])=>`<option value="${k}" ${S.src===k?"selected":""}>${v}</option>`).join("")}</select></div><div><label>بحث بالاسم أو التليفون أو البوليصة</label><input id="fq" value="${esc(S.q).replace(/"/g,"&quot;")}" placeholder="اكتب واضغط Enter"></div></div><div style="height:10px"></div>`;
-  if(!foc&&S.role!=="seller")h+=bpPanel();
+  if(!foc&&S.role!=="seller"&&PM("batch_print"))h+=bpPanel();
   if(0)h+=`<div class="row"><div><label>التاريخ</label><input type="date" id="fd" value="${S.date}"></div><div><label>الحالة</label><select id="fs"><option value="">الكل</option>${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${S.fstat===k?"selected":""}>${v}</option>`).join("")}</select></div></div><div class="row"><div><label>المصدر</label><select id="fsrc"><option value="">الكل</option>${Object.entries(SRC).map(([k,v])=>`<option value="${k}" ${S.src===k?"selected":""}>${v}</option>`).join("")}</select></div><div><label>بحث بالاسم أو التليفون أو البوليصة</label><input id="fq" value="${esc(S.q).replace(/"/g,"&quot;")}" placeholder="اكتب واضغط Enter"></div></div><div style="height:10px"></div>`;
   if(!foc&&(S.wait||[]).length&&S.q.length<2)h+=`<div class="note" style="border:1px solid var(--wr)">⏳ ${S.wait.length} أوردر في انتظار التوفير${(S.odr||[]).length?" · ✅ "+S.odr.length+" منهم أصنافه بقت متوفرة، حوّليهم لجاري التجهيز":""}</div>`;
   if(!l.length)return h+`<div class="empty">${S.q.length>=2?"مفيش نتائج للبحث":foc?"الأوردر ده مش موجود":S.date===S.dto?"مفيش أوردرات في اليوم ده":"مفيش أوردرات في الفترة دي"}</div>`;
