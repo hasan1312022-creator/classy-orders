@@ -1002,8 +1002,8 @@ function bind(){
       draw=()=>{const q=nk(sc.value),l=cur().filter(x=>!q||nk(x.color).includes(q)).sort((a,b)=>String(a.color).localeCompare(String(b.color),"ar"));
         if(!bs.value||bs.value==="__new"){box.style.display="none";return}
         box.innerHTML=l.length?l.map(x=>`<div data-pk="${x.id}"><span>${esc(x.color)}</span><span class="m">${x.qty}</span></div>`).join(""):'<div class="m">مفيش لون بالاسم ده — هيتضاف كلون جديد</div>';
-        box.style.display="";box.querySelectorAll("[data-pk]").forEach(d=>d.onmousedown=d.ontouchstart=ev=>{ev.preventDefault();const x=S.stock.find(z=>z.id==d.dataset.pk);sc.value=x.color;box.style.display="none";note();$("#sn").focus()})};
-    sc.onfocus=draw;sc.oninput=()=>{draw();note()};sc.onblur=()=>setTimeout(()=>{box.style.display="none"},150);$("#sn").oninput=note;
+        box.style.display="";box.querySelectorAll("[data-pk]").forEach(d=>d.onclick=ev=>{const x=S.stock.find(z=>z.id==d.dataset.pk);sc.value=x.color;box.style.display="none";note();$("#sn").focus()})};
+    box.onmousedown=ev=>ev.preventDefault();sc.onfocus=draw;sc.oninput=()=>{draw();note()};sc.onblur=()=>setTimeout(()=>{box.style.display="none"},150);$("#sn").oninput=note;
     bs.addEventListener("change",()=>{sc.value="";box.style.display="none";note();if(bs.value&&bs.value!=="__new"){sc.focus();draw()}})})();
   on("#sadd","click",async()=>{const g=i=>$(i).value.trim(),sv=$("#sb").value;let br=sv==="__new"?g("#sbn"):sv;if(sv==="__new"&&br){const nk=x=>String(x).replace(/\s+/g," ").trim().toLowerCase(),ex=S.stock.find(x=>nk(x.brand)===nk(br));if(ex)br=ex.brand}
     const d={brand:br,color:g("#sc"),qty:parseInt(g("#sn"))||0,on_demand:!!$("#sod").checked};if(!d.brand||!d.color){$("#smsg").textContent=sv===""?"اختاري البراند، أو اختاري «براند جديد» واكتبي اسمه.":"البراند واللون مطلوبين.";return}const nk2=x=>String(x||"").replace(/\s+/g," ").trim().toLowerCase(),ex=S.stock.find(x=>nk2(x.brand)===nk2(d.brand)&&nk2(x.color)===nk2(d.color));
