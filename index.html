@@ -2,8 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>سيستم الأوردرات</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#12284A" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0E1424" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Classy Eyes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F4F6FA;--card:#fff;--tx:#0F1B30;--mut:#5A6B85;--bd:#E1E6EF;--pr:#12284A;--prt:#fff;--ok:#1E7B4A;--wr:#B7791F;--er:#C0392B;--soft:#EAEFF7;--ff:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
@@ -1090,7 +1094,7 @@ const SLCSS=`body{background:#F2F4F8;color:#0F1B30;color-scheme:light}main{max-w
 .sl .tag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:10px;display:inline-block;white-space:nowrap}
 .sl .ok{background:#DDF1EC;color:#0B5E54}.sl .lo{background:#FBE6D3;color:#8A3F0A}.sl .no{background:#E8EBF0;color:#3A465E}.sl .bl{background:#DFE8F7;color:#1D4580}
 .sl .row2{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.sl nav.bn{position:fixed;bottom:0;right:0;left:0;max-width:480px;margin:0 auto;height:66px;background:#fff;border-top:1px solid #D5DBE6;display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:0}
+.sl nav.bn{position:fixed;bottom:0;right:0;left:0;max-width:480px;margin:0 auto;height:calc(66px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#fff;border-top:1px solid #D5DBE6;display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:0}
 .sl nav.bn button{border:0;background:none;color:#5A6784;font-size:11px;font-weight:500;border-radius:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}.sl nav.bn button.on{color:#12284A;font-weight:700}
 .sl .hero{position:relative;overflow:hidden}.sl .hero::after{content:"";position:absolute;inset-inline-end:-70px;top:-70px;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,#0C1B36 0 22%,transparent 23%),repeating-conic-gradient(#2F66A3 0 4deg,#3E7BC0 4deg 8deg);opacity:.28;pointer-events:none}.sl .hero>*{position:relative;z-index:1}
 .sl nav.bn{overflow:visible}.sl nav.bn button[data-sn=nw] svg{width:48px;height:48px;padding:12px;margin-top:-24px;border-radius:50%;background:#12284A;color:#fff;box-shadow:0 6px 16px rgba(18,40,74,.35);box-sizing:border-box}.sl nav.bn button[data-sn=nw].on svg{background:#2F66A3}
@@ -1782,6 +1786,30 @@ function sellersBind(on){
   on("#sttsave","click",async()=>{const m=$("#sttmsg"),num=$("#sttn").value.trim();if(!num){m.textContent="اكتب الرقم";return}const {error}=await sb.from("app_settings").upsert({key:"settle_account",value:{method:$("#sttm").value.trim(),number:num}});m.textContent=error?"فشل الحفظ":"تم الحفظ";if(!error&&S.sl)S.sl.set.settle_account={method:$("#sttm").value.trim(),number:num}});
   on("[data-pay]","click",async e=>{const id=e.dataset.pay,a=Number($(`[data-pa="${id}"]`).value),n=$(`[data-pn="${id}"]`).value;if(!(a>0))return alert("اكتب مبلغ صحيح");if(!confirm("تسجيل تحويل "+a+" ج.م؟"))return;const pr=await upProof($(`[data-pfi="${id}"]`),id);if(pr===null)return;const {error}=await sb.rpc("admin_payout",{p_seller:id,p_amount:a,p_note:n,p_proof:pr||null});if(error)return alert(error.message);await loadSellers();render()});
 }
+
+/* ===== تثبيت السيستم كتطبيق (PWA) ===== */
+(()=>{
+  const st=()=>{try{return localStorage}catch(e){return null}},
+    standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,
+    ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!/crios|fxios|edgios/i.test(navigator.userAgent),
+    iosOther=/iphone|ipad|ipod/i.test(navigator.userAgent)&&/crios|fxios|edgios/i.test(navigator.userAgent);
+  let dp=null;
+  const hidden=()=>{const l=st();if(!l)return false;const t=+l.getItem("pwa-dismiss")||0;return Date.now()-t<7*864e5};
+  const close=()=>{const o=document.getElementById("pwab");if(o)o.remove()};
+  const show=m=>{
+    if(standalone()||hidden()||document.getElementById("pwab"))return;
+    const d=document.createElement("div");d.id="pwab";
+    d.style.cssText="position:fixed;z-index:8000;right:12px;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;background:var(--card,#fff);color:var(--tx,#0F1B30);border:1px solid var(--bd,#E1E6EF);border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(8,14,28,.25);display:flex;gap:10px;align-items:center;font:14px/1.5 var(--ff,system-ui)";
+    d.innerHTML=`<img src="icons/icon-192.png" alt="" style="width:42px;height:42px;border-radius:10px;flex:none"><div style="flex:1;min-width:0"><b>ثبّتي السيستم كتطبيق</b><div style="font-size:12.5px;color:var(--mut,#5A6B85)">${m==="a"?"يفتح من شاشة الموبايل زي أي تطبيق.":m==="i"?"دوسي <b>مشاركة</b> (المربع والسهم) ← <b>إضافة إلى الشاشة الرئيسية</b>.":"افتحي اللينك من متصفح <b>Safari</b> وبعدها دوسي مشاركة ← إضافة إلى الشاشة الرئيسية."}</div></div>${m==="a"?'<button id="pwain" style="border:0;border-radius:10px;padding:9px 14px;background:var(--pr,#12284A);color:var(--prt,#fff);cursor:pointer;flex:none">تثبيت</button>':""}<button id="pwax" aria-label="إغلاق" style="border:0;background:none;color:var(--mut,#5A6B85);font-size:22px;line-height:1;cursor:pointer;flex:none">×</button>`;
+    document.body.appendChild(d);
+    document.getElementById("pwax").onclick=()=>{const l=st();if(l)try{l.setItem("pwa-dismiss",String(Date.now()))}catch(e){}close()};
+    const b=document.getElementById("pwain");if(b)b.onclick=async()=>{if(!dp)return close();dp.prompt();try{await dp.userChoice}catch(e){}dp=null;close()};
+  };
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;setTimeout(()=>show("a"),2500)});
+  window.addEventListener("appinstalled",()=>{dp=null;close()});
+  if(ios||iosOther)setTimeout(()=>show(ios?"i":"s"),3500);
+  if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
+})();
 
 init();
 </script>
