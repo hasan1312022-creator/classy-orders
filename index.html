@@ -418,6 +418,44 @@ async function stmtGo(own){
   if(error||!data){w.close();m.textContent=(error&&error.message)||"حصل خطأ";return}
   w.document.open();w.document.write(stmtHtml(data));w.document.close();
 }
+/* ===== تقرير بضاعة السيلر (براند / لون / كمية / سعر) ===== */
+function goodsCard(){
+  const td=new Date(Date.now()+2*3600e3).toISOString().slice(0,10),f0=td.slice(0,8)+"01",ns=Object.entries(S.snames||{}).sort((a,b)=>String(a[1]).localeCompare(String(b[1]),"ar"));
+  return `<div class="c" id="gdbox"><b>📦 بضاعة السيلر (للمحاسبة)</b><div class="m" style="font-size:12px;margin:4px 0">كل اللي السيلر خدته في الفترة: البراند واللون والكمية (أزواج) وسعر الجوز والإجمالي. بيتنزّل Excel أو PDF.</div><label for="gd_s">السيلر</label><select id="gd_s"><option value="">— اختاري السيلر —</option>${ns.map(([i,n])=>`<option value="${qa(i)}"${S.rsel===i?" selected":""}>${esc(n)}</option>`).join("")}</select><div class="row"><div><label for="gd_f">من</label><input type="date" id="gd_f" value="${f0}"></div><div><label for="gd_t">إلى</label><input type="date" id="gd_t" value="${td}"></div></div><label for="gd_sc">الأوردرات المحسوبة</label><select id="gd_sc"><option value="delivered">اللي اتسلّمت بس (الأدق للحساب)</option><option value="active">كل الأوردرات اللي اتسجّلت (ما عدا المرفوض والملغي)</option></select><div class="m" id="gd_msg" style="color:#8A3F0A"></div><div class="row"><button class="btn" onclick="goodsGo('x')">تنزيل Excel</button><button class="btn sec" onclick="goodsGo('p')">PDF / طباعة</button></div></div>`
+}
+async function goodsGet(){
+  const $_=i=>document.getElementById(i),m=$_("gd_msg"),sid=$_("gd_s").value,f=$_("gd_f").value,t=$_("gd_t").value,sc=$_("gd_sc").value;
+  if(!sid){m.textContent="اختاري السيلر";return null}if(!f||!t||t<f){m.textContent="اختاري فترة صحيحة";return null}
+  m.textContent="";const {data,error}=await sb.rpc("seller_goods",{p_seller:sid,p_from:f,p_to:t,p_scope:sc});
+  if(error||!data){m.textContent=/seller_goods/.test((error&&error.message)||"")?"شغّلي SQL 51 الأول في Supabase.":((error&&error.message)||"حصل خطأ");return null}
+  return data
+}
+function goodsRows(d){const N=x=>Number(x)||0,R=d.rows||[],L=R.filter(r=>r.kind==="lens"),A=R.filter(r=>r.kind==="acc");return {L,A,N,sc:d.scope==="active"?"كل الأوردرات المسجّلة (ما عدا المرفوض والملغي)":"الأوردرات اللي اتسلّمت"}}
+async function goodsGo(kind){
+  const m=document.getElementById("gd_msg");
+  let w=null;if(kind==="p"){w=window.open("","_blank");if(!w){m.textContent="اسمحي بالنوافذ المنبثقة وجرّبي تاني";return}w.document.write("<p style='font:16px Tahoma;direction:rtl;text-align:center;margin-top:40px'>جاري تجهيز التقرير…</p>")}
+  const d=await goodsGet();if(!d){if(w)w.close();return}
+  if(kind==="p"){w.document.open();w.document.write(goodsHtml(d));w.document.close();return}
+  m.textContent="جاري تجهيز الملف…";try{await xl()}catch(e){m.textContent="تعذر تحميل مكتبة الإكسل، تأكدي من النت";return}
+  const {L,A,N,sc}=goodsRows(d),hd=["البراند","اللون","النوع","الكمية (أزواج)","سعر الجوز","الإجمالي"],
+    aoa=[["بضاعة السيلر"],["السيلر",d.name],["الفترة",d.from+" إلى "+d.to],["المحسوب",sc],[],hd];
+  L.concat(A).forEach(r=>aoa.push([r.brand,r.color||"",r.mode,N(r.q),N(r.unit),N(r.total)]));
+  if(N(d.off))aoa.push(["خصم الكمية","","","","",N(d.off)]);
+  if(N(d.adj))aoa.push(["فرق أسعار (تغيير أسعار بعد الأوردر / أوردرات من غير تفاصيل)","","","","",N(d.adj)]);
+  aoa.push([],["الإجمالي المستحق","","",N(d.pairs),"",N(d.total)],["عدد الأوردرات",N(d.orders)]);
+  if((d.repl||[]).length){aoa.push([],["بدل تالف (على الشركة، غير محسوب)"],["البراند","اللون","","الكمية"]);d.repl.forEach(r=>aoa.push([r.brand,r.color||"","",N(r.q)]))}
+  const ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=[{wch:26},{wch:16},{wch:18},{wch:14},{wch:12},{wch:14}];ws["!views"]=[{rightToLeft:true}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"بضاعة السيلر");
+  XLSX.writeFile(wb,"بضاعة-"+String(d.name).replace(/[\\/:*?"<>|\s]+/g,"_")+"-"+d.from+"-"+d.to+".xlsx");m.textContent="تم تنزيل الملف"
+}
+function goodsHtml(d){
+  const {L,A,N,sc}=goodsRows(d),fm=x=>N(x).toLocaleString("en-US",{maximumFractionDigits:2}),
+    tr=r=>`<tr><td>${esc(r.brand)}</td><td>${esc(r.color||"")}</td><td>${esc(r.mode)}</td><td class="n">${fm(r.q)}</td><td class="n">${fm(r.unit)}</td><td class="n">${fm(r.total)}</td></tr>`,
+    ex=(t,v)=>`<tr class="x"><td colspan="5">${t}</td><td class="n">${fm(v)}</td></tr>`;
+  return `<!DOCTYPE html><html dir="rtl"><meta charset="utf-8"><title>بضاعة ${esc(d.name)} ${d.from} - ${d.to}</title><style>@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;margin:0;color:#111;font-size:13px}h1{font-size:19px;margin:0 0 4px}.m{color:#444;margin:2px 0}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #888;padding:5px 7px;text-align:right}th{background:#e8edf5}.n{text-align:left;direction:ltr;white-space:nowrap}tr{page-break-inside:avoid}.x td{background:#f6f6f6}.t td{font-weight:700;font-size:15px;background:#dfe8f5}.b{margin-top:14px}.b h3{font-size:14px;margin:0 0 4px}@media screen{body{background:#eee;padding:10px}.pg{background:#fff;max-width:800px;margin:0 auto;padding:16px}}</style><body><div class="pg"><h1>بضاعة السيلر: ${esc(d.name)}</h1><div class="m">الفترة: <bdi dir="ltr">${d.from}</bdi> إلى <bdi dir="ltr">${d.to}</bdi></div><div class="m">المحسوب: ${sc} (${N(d.orders)} أوردر · ${fm(d.pairs)} جوز)</div>
+<table><thead><tr><th>البراند</th><th>اللون</th><th>النوع</th><th>الكمية (أزواج)</th><th>سعر الجوز</th><th>الإجمالي</th></tr></thead><tbody>${L.concat(A).map(tr).join("")||'<tr><td colspan="6">مفيش بضاعة في الفترة دي</td></tr>'}${N(d.off)?ex("خصم الكمية",d.off):""}${N(d.adj)?ex("فرق أسعار (تغيير أسعار بعد الأوردر / أوردرات من غير تفاصيل)",d.adj):""}<tr class="t"><td colspan="3">الإجمالي المستحق</td><td class="n">${fm(d.pairs)}</td><td></td><td class="n">${fm(d.total)} ج.م</td></tr></tbody></table>
+${(d.repl||[]).length?`<div class="b"><h3>بدل تالف (على الشركة، غير محسوب في الإجمالي)</h3><table><thead><tr><th>البراند</th><th>اللون</th><th>الكمية (أزواج)</th></tr></thead><tbody>${d.repl.map(r=>`<tr><td>${esc(r.brand)}</td><td>${esc(r.color||"")}</td><td class="n">${fm(r.q)}</td></tr>`).join("")}</tbody></table></div>`:""}</div><script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>`
+}
 function stmtHtml(d){
   const N=x=>Number(x)||0,R=d.rows||[],fm=x=>N(x).toLocaleString("en-US",{maximumFractionDigits:2}),
     SK={free:"بدون مقابل",replacement:"بدل تالف"},isDel=o=>o.kind==="normal"&&o.status==="delivered",
@@ -449,7 +487,7 @@ function repView(){
   const c=(a,f)=>a.filter(f).length;
   const row=a=>[a.length,c(a,o=>["shipped","indelivery","delivered","refused","partial"].includes(o.status)),c(a,o=>["new","preparing"].includes(o.status)),c(a,o=>o.status==="unavailable"),c(a,o=>o.status==="delivered"),c(a,o=>["refused","partial"].includes(o.status)),c(a,o=>o.status==="cancelled"),a.filter(o=>o.status!=="cancelled"&&o.kind!=="replacement").reduce((s,o)=>s+(Number(o.total)||0),0)];
   const sr=[...Object.entries(SRC).map(([k,v])=>[v,l.filter(o=>o.source===k)]),["غير محدد",l.filter(o=>!SRC[o.source])]].map(([v,a])=>[v,a.length,a.filter(o=>o.status!=="cancelled"&&o.kind!=="replacement").reduce((s,o)=>s+(Number(o.total)||0),0)]);const t=row(l),L=["طُلب","اتشحن","معلق","غير متوفر","تم التسليم","رفض/جزئي","ملغي"];
-  return (S.role==="admin"||S.role==="mod"?stmtCard(false):"")+`<div class="row"><div><label>من</label><input type="date" id="rf" value="${S.rf}"></div><div><label>إلى</label><input type="date" id="rt" value="${S.rt}"></div></div><div style="height:10px"></div><div class="stats">${L.map((x,i)=>`<div><b>${t[i]}</b>${x}</div>`).join("")}<div><b>${money(t[7])}</b>إجمالي (بدون الملغي)</div></div><div class="card scroll"><table><tr><th>اليوم</th>${L.map(x=>`<th>${x}</th>`).join("")}<th>الإجمالي</th></tr>${Object.keys(days).sort().reverse().map(d=>{const r=row(days[d]);return `<tr><td>${d}</td>${r.slice(0,7).map(x=>`<td>${x}</td>`).join("")}<td>${money(r[7])}</td></tr>`}).join("")||'<tr><td colspan="9">لا توجد بيانات</td></tr>'}</table></div><div class="card scroll"><table><tr><th>المصدر</th><th>عدد الأوردرات</th><th>إجمالي (بدون الملغي)</th></tr>${sr.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${money(x[2])}</td></tr>`).join("")}</table></div><div class="m">"اتشحن" بتشمل كل أوردر خرج للشحن حتى لو اتسلّم.</div>`;
+  return (S.role==="admin"||S.role==="mod"?stmtCard(false)+goodsCard():"")+`<div class="row"><div><label>من</label><input type="date" id="rf" value="${S.rf}"></div><div><label>إلى</label><input type="date" id="rt" value="${S.rt}"></div></div><div style="height:10px"></div><div class="stats">${L.map((x,i)=>`<div><b>${t[i]}</b>${x}</div>`).join("")}<div><b>${money(t[7])}</b>إجمالي (بدون الملغي)</div></div><div class="card scroll"><table><tr><th>اليوم</th>${L.map(x=>`<th>${x}</th>`).join("")}<th>الإجمالي</th></tr>${Object.keys(days).sort().reverse().map(d=>{const r=row(days[d]);return `<tr><td>${d}</td>${r.slice(0,7).map(x=>`<td>${x}</td>`).join("")}<td>${money(r[7])}</td></tr>`}).join("")||'<tr><td colspan="9">لا توجد بيانات</td></tr>'}</table></div><div class="card scroll"><table><tr><th>المصدر</th><th>عدد الأوردرات</th><th>إجمالي (بدون الملغي)</th></tr>${sr.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${money(x[2])}</td></tr>`).join("")}</table></div><div class="m">"اتشحن" بتشمل كل أوردر خرج للشحن حتى لو اتسلّم.</div>`;
 }
 function permsView(){
   const rl=S.prole||"mod",have=new Set((S.rp||[]).filter(x=>x.role===rl).map(x=>x.perm)),RN={mod:"المودريتور",ship:"المجهّز/الشاحن",seller:"السيلر"};
