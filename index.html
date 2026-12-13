@@ -1217,6 +1217,9 @@ const SLCSS=`body{background:#F2F4F8;color:#0F1B30;color-scheme:light}main{max-w
 .sl .st{display:flex;align-items:center;gap:8px}.sl .st button{width:40px;height:40px;border-radius:12px;border:1px solid #D5DBE6;background:#fff;font-size:20px;cursor:pointer;color:#12284A}`;
 
 const SLCSS2=`
+.tlr{display:flex;gap:10px;overflow-x:auto;padding:8px 2px 2px;scrollbar-width:none}.tlr::-webkit-scrollbar{display:none}
+.tl{all:unset;cursor:pointer;flex:0 0 118px;background:#F5F7FB;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:3px;align-items:center;text-align:center;box-sizing:border-box}
+.tl .tls{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(18,40,74,.15)}.tl b{font-size:13px}.tl em{font-style:normal;font-size:11.5px;color:#5A6B85}.tl i{font-style:normal;font-size:11px;color:#0B5E54;font-weight:600}
 .sl .c{border-radius:18px;border:1px solid #EDF0F5;box-shadow:0 1px 2px rgba(18,40,74,.04),0 8px 22px rgba(18,40,74,.06)}
 .sl .hero{background:linear-gradient(135deg,#0E2142 0%,#1B4079 62%,#2F66A3 100%);box-shadow:0 14px 34px rgba(18,40,74,.28);border-radius:24px}
 .sl .hero .sub>div{background:rgba(255,255,255,.1);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.12)}
@@ -1280,19 +1283,27 @@ body{overscroll-behavior-y:contain}
 .sl .stp em{font-style:normal;font-size:11px;color:#8A97B0;text-align:center}.sl .stp span.on em{color:#12284A;font-weight:700}
 #slcm{position:fixed;inset:0;z-index:90;background:rgba(15,27,48,.55);display:flex;align-items:flex-end;justify-content:center}
 #slsm{position:fixed;inset:0;z-index:91;background:rgba(15,27,48,.55);display:flex;align-items:flex-end;justify-content:center}
+#slnm{position:fixed;inset:0;z-index:92;background:rgba(15,27,48,.55);display:flex;align-items:flex-end;justify-content:center}
 #slcm .sh2{background:#F2F4F8;color:#0F1B30;width:100%;max-width:540px;max-height:94vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px))}
 #slsm .sh2{background:#F2F4F8;color:#0F1B30;width:100%;max-width:540px;max-height:94vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+#slnm .sh2{background:#F2F4F8;color:#0F1B30;width:100%;max-width:540px;max-height:94vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px))}
 #slcm canvas{width:100%;height:auto;border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(18,40,74,.18);display:block}
 #slcm label{display:block;margin-top:10px;font-size:13px;color:#4A5873}
 #slsm label{display:block;margin-top:10px;font-size:13px;color:#4A5873}
+#slnm label{display:block;margin-top:10px;font-size:13px;color:#4A5873}
 #slcm input{width:100%;min-height:46px;border:1px solid #D5DBE6;border-radius:12px;padding:0 14px;font-size:16px;background:#fff;color:#0F1B30;margin-top:4px}
 #slsm input{width:100%;min-height:46px;border:1px solid #D5DBE6;border-radius:12px;padding:0 14px;font-size:16px;background:#fff;color:#0F1B30;margin-top:4px}
+#slnm textarea{width:100%;border:1px solid #D5DBE6;border-radius:12px;padding:10px 14px;font:inherit;font-size:16px;background:#fff;color:#0F1B30;margin-top:4px;box-sizing:border-box}
+#slnm input{width:100%;min-height:46px;border:1px solid #D5DBE6;border-radius:12px;padding:0 14px;font-size:16px;background:#fff;color:#0F1B30;margin-top:4px}
 #slcm .chips{display:flex;gap:8px;overflow-x:auto}#slcm .chip{flex:none;height:38px;padding:0 15px;border-radius:19px;border:1px solid #D5DBE6;background:#fff;color:#12284A;font-weight:600;cursor:pointer}#slcm .chip.on{background:#12284A;color:#fff;border-color:#12284A}
 #slsm .chips{display:flex;gap:8px;overflow-x:auto}#slsm .chip{flex:none;height:38px;padding:0 15px;border-radius:19px;border:1px solid #D5DBE6;background:#fff;color:#12284A;font-weight:600;cursor:pointer}#slsm .chip.on{background:#12284A;color:#fff;border-color:#12284A}
+#slnm .chips{display:flex;gap:8px;overflow-x:auto}#slnm .chip{flex:none;height:38px;padding:0 15px;border-radius:19px;border:1px solid #D5DBE6;background:#fff;color:#12284A;font-weight:600;cursor:pointer}#slnm .chip.on{background:#12284A;color:#fff;border-color:#12284A}
 #slcm .pb{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;border:0;background:#12284A;color:#fff;font-weight:700;font-size:15px;cursor:pointer}#slcm .pb.o{background:#fff;color:#12284A;border:1px solid #D5DBE6}#slcm .pb:disabled{opacity:.5}
 #slsm .pb{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;border:0;background:#12284A;color:#fff;font-weight:700;font-size:15px;cursor:pointer}#slsm .pb.o{background:#fff;color:#12284A;border:1px solid #D5DBE6}#slsm .pb:disabled{opacity:.5}
+#slnm .pb{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;border:0;background:#12284A;color:#fff;font-weight:700;font-size:15px;cursor:pointer}#slnm .pb.o{background:#fff;color:#12284A;border:1px solid #D5DBE6}#slnm .pb:disabled{opacity:.5}
 #slcm .row2{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #slsm .row2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#slnm .row2{display:flex;justify-content:space-between;align-items:center;gap:8px}
 @media(min-width:1000px){#slcm{align-items:center}#slcm .sh2{border-radius:22px;max-width:980px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:18px;align-items:start;max-height:92vh}#slcm .sh2>.row2{grid-column:1/-1}#slcm canvas{grid-column:1;grid-row:2/span 20}#slcm .sh2>*:not(canvas):not(.row2:first-child){grid-column:2}}
 
 .sl-side,.sl-top .tn{display:none}
@@ -1780,7 +1791,8 @@ async function sellerApp(){
   if(!SL.iv)SL.iv=setInterval(async()=>{if(document.hidden||S.role!=="seller")return;try{await slLoad();slnBadge()}catch(e){}},120000);
 }
 async function slLoad(){
-  const [c,w,o,rq,stl,fp]=await Promise.all([sb.rpc("seller_catalog"),sb.rpc("seller_wallet"),sb.rpc("seller_orders"),sb.rpc("seller_requests"),sb.rpc("seller_settle_info"),sb.rpc("seller_fee_pct")]);
+  const [c,w,o,rq,stl,fp,tr,tk,cr,sh]=await Promise.all([sb.rpc("seller_catalog"),sb.rpc("seller_wallet"),sb.rpc("seller_orders"),sb.rpc("seller_requests"),sb.rpc("seller_settle_info"),sb.rpc("seller_fee_pct"),sb.rpc("seller_trends"),sb.rpc("seller_track_tokens"),sb.rpc("seller_cust_list"),sb.rpc("shop_mine")]);
+  SL.tr=tr&&!tr.error?tr.data:null;SL.tk={};((tk&&!tk.error&&tk.data)||[]).forEach(x=>SL.tk[x.id]=x.t);SL.cr={};((cr&&!cr.error&&cr.data)||[]).forEach(x=>SL.cr[x.phone]=x);SL.crOk=!!(cr&&!cr.error);SL.shop=sh&&!sh.error?sh.data:null;SL.shopOk=!!(sh&&!sh.error);
   SL.req=rq.data||{list:[]};SL.stl=stl.data||null;SL.fee=Number(fp&&fp.data)||0;
   if(c.error||w.error||o.error){SL.err=(c.error||w.error||o.error).message}else SL.err="";
   SL.t=Date.now();  SL.cat=c.data||{items:[],zones:[]};SL.info={};(SL.cat.info||[]).forEach(x=>SL.info[x.brand]=x);SL.wal=w.data||{ledger:[]};SL.ord=o.data||[];
@@ -1965,6 +1977,20 @@ function slWeekCard(){
   ${w.top?`<div class="m" style="font-size:13px;margin-top:8px">🏆 أكتر لون بعتيه: <b>${esc(w.top.name)}</b> (${w.top.q} زوج)</div>`:""}${w.tc?`<div class="m" style="font-size:13px">💙 عميلة كررت الأسبوع ده: <b>${esc(w.tc.name)}</b> (${w.tc.n} أوردر)</div>`:""}${c.bad?`<div class="m" style="font-size:13px;color:#8A3F0A">⚠️ ${c.bad} أوردر مرتجع أو ملغي. راجعي أسبابهم عشان نسبة التسليم تفضل عالية.</div>`:""}
   <div class="row2" style="gap:8px;margin-top:10px"><button class="chip" style="flex:1" data-wk="1">📤 شاركي/نزّلي التقرير كصورة</button></div></div>`
 }
+function slTrends(){
+  const tr=SL.tr;if(!tr)return "";
+  const by={};(SL.cat.items||[]).forEach(i=>by[i.sid]=i);const ok=i=>i&&i.st!=="out";
+  const best=(tr.best||[]).map(x=>({i:by[x.sid],n:x.n})).filter(x=>ok(x.i)).slice(0,8),fresh=(tr.fresh||[]).map(id=>by[id]).filter(ok).slice(0,8);
+  if(!best.length&&!fresh.length)return "";
+  const tile=(i,sub)=>`<button class="tl" data-trb="${qa(i.brand)}"><span class="tls" style="${i.imgs&&i.imgs[0]?"background:url('"+qa(i.imgs[0])+"') center/cover":"background:"+lensBg(i.color)}"></span><b>${esc(i.color)}</b><em>${esc(i.brand)}</em><i>${sub}</i></button>`;
+  return `<div class="c">${best.length?`<b>🔥 الأكثر مبيعًا (آخر 30 يوم)</b><div class="tlr">${best.map(x=>tile(x.i,"اتباع "+x.n+" زوج")).join("")}</div>`:""}${fresh.length?`<b style="display:block;margin-top:${best.length?12:0}px">✨ وصل حديثًا</b><div class="tlr">${fresh.map(i=>tile(i,"جديد")).join("")}</div>`:""}</div>`
+}
+function slBdays(){
+  const cr=SL.cr||{},now=new Date(),y=now.getFullYear(),t0=new Date(y,now.getMonth(),now.getDate()),out=[];
+  Object.values(cr).forEach(c=>{if(!c.birthday)return;const b=new Date(c.birthday+"T12:00:00");let n=new Date(y,b.getMonth(),b.getDate());if(n<t0)n=new Date(y+1,b.getMonth(),b.getDate());const d=Math.round((n-t0)/864e5);if(d<=7){const o=SL.ord.find(x=>normPhone(x.phone)===c.phone);out.push({c,d,name:o?o.customer:c.phone})}});
+  if(!out.length)return "";out.sort((a,b)=>a.d-b.d);
+  return `<div class="c"><b>🎂 أعياد ميلاد قريبة</b>${out.slice(0,4).map(x=>`<div class="row2" style="padding:7px 0;border-top:1px solid #EEF1F6"><div><b>${esc(x.name)}</b><div class="m" style="font-size:12px">${x.d===0?"النهاردة":x.d===1?"بكرة":"بعد "+x.d+" أيام"}</div></div><button class="chip" style="height:36px" data-bd="${qa(x.c.phone)}">ابعتي تهنئة</button></div>`).join("")}</div>`
+}
 const slRemKey=()=>"sl_rem_"+slnKey();
 const slRemGet=()=>{try{return JSON.parse(localStorage.getItem(slRemKey())||"{}")||{}}catch(e){return{}}};
 const slRemSet=k=>{try{const o=slRemGet();o[k]=Date.now();localStorage.setItem(slRemKey(),JSON.stringify(o))}catch(e){}};
@@ -2018,36 +2044,75 @@ async function slWeekImg(){
 /* --- كتالوج المشاركة للعميلات --- */
 const slShopGet=()=>{try{return JSON.parse(localStorage.getItem("sl_shop_"+slnKey())||"{}")||{}}catch(e){return{}}};
 const slShopPut=o=>{try{localStorage.setItem("sl_shop_"+slnKey(),JSON.stringify(o))}catch(e){}};
+const slBase=()=>location.origin+location.pathname.replace(/[^\/]*$/,"");
 function slShopLink(o){
   const p={};Object.keys(o.p||{}).forEach(k=>{const v=o.p[k]||{},a=Number(v.p)||0,w=Number(v.w)||0;if(a>0)p[k]=w>0?{p:a,w}:a});
   const j=JSON.stringify({n:(o.n||"").trim().slice(0,30),w:String(o.w||"").replace(/\D/g,""),p});
   const b=btoa(unescape(encodeURIComponent(j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-  return {url:location.origin+location.pathname.replace(/[^\/]*$/,"")+"shop.html?s="+b,count:Object.keys(p).length}
+  return {url:slBase()+"shop.html?s="+b,count:Object.keys(p).length}
 }
 function slShopOpen(){
-  const O=slShopGet();O.p=O.p||{};
+  const loc=slShopGet(),srv=SL.shop;
+  const O={n:(srv&&srv.name)||loc.n||"",w:(srv&&srv.wa)||loc.w||"",p:{}};
+  const src=srv?srv.prices||{}:null;
+  if(src)Object.keys(src).forEach(k=>{const v=src[k];O.p[k]=typeof v==="object"?{p:v.p,w:v.w}:{p:v}});else O.p=loc.p||{};
   let m=$("#slsm");if(m)m.remove();m=document.createElement("div");m.id="slsm";
-  const bs=slBrands();
+  const bs=slBrands(),ac=(SL.cat.acc||[]);
+  const inp=(k,ph,val,ex)=>`<input ${ex} type="number" inputmode="decimal" placeholder="${ph}" value="${val||""}">`;
   m.innerHTML=`<div class="sh2"><div class="row2" style="margin-bottom:8px"><b style="font-size:17px">🔗 كتالوجي للعميلات</b><button id="slsx" class="chip" style="height:36px">إغلاق</button></div>
-  <div class="m" style="font-size:12.5px;line-height:1.7">اكتبي سعر البيع للعميلة لكل براند عايزة تعرضيه. العميلة هتشوف الألوان المتاحة دلوقتي بسعرك انتي، ومش هتشوف سعر الجملة بتاعك خالص. اللي ما كتبتيش له سعر مش هيظهر.</div>
-  <label for="shn">اسمك (بيظهر للعميلة)</label><input id="shn" maxlength="30" placeholder="مثال: منى" value="${qa(O.n||"")}">
-  <label for="shw">رقم واتساب بتاعك (العميلة بتبعتلك الطلب عليه)</label><input id="shw" inputmode="tel" maxlength="14" placeholder="01xxxxxxxxx" value="${qa(O.w||"")}">
-  <div style="margin-top:10px">${bs.map((b,i)=>{const v=O.p[b.brand]||{};return `<div class="c" style="margin:8px 0"><div class="row2"><b>${esc(b.brand)}</b><span class="m" style="font-size:12px">سعرك ${money(b.price)} ج.م</span></div>
-  <div class="row2" style="gap:8px;margin-top:6px"><div style="flex:1"><label class="m" style="font-size:12px">سعر البيع للزوج</label><input data-shp="${i}" type="number" inputmode="decimal" placeholder="مثال: 150" value="${v.p||""}"></div>${b.pprice!=null&&Number(b.pprice)!==Number(b.price)?`<div style="flex:1"><label class="m" style="font-size:12px">بقوة نظر (اختياري)</label><input data-shw="${i}" type="number" inputmode="decimal" value="${v.w||""}"></div>`:""}</div>
+  <div class="m" style="font-size:12.5px;line-height:1.7">اكتبي سعر البيع للعميلة لكل براند وكل منتج عايزة تعرضيه. العميلة هتشوف الألوان المتاحة دلوقتي بسعرك انتي، ومش هتشوف سعر الجملة بتاعك خالص. اللي ما كتبتيش له سعر مش هيظهر. ${SL.shopOk?"وأي سعر تغيّريه بيتحدّث في نفس الرابط، فمش لازم تبعتي رابط جديد.":"<b>تنبيه:</b> الرابط ده بيحمل الأسعار جواه، فلو غيّرتي سعر لازم تبعتي رابط جديد."}</div>
+  <label for="shn">اسمك (بيظهر للعميلة)</label><input id="shn" maxlength="30" placeholder="مثال: منى" value="${qa(O.n)}">
+  <label for="shw">رقم واتساب بتاعك (العميلة بتبعتلك الطلب عليه)</label><input id="shw" inputmode="tel" maxlength="14" placeholder="01xxxxxxxxx" value="${qa(O.w)}">
+  <div style="margin-top:10px"><b>العدسات</b>${bs.map((b,i)=>{const v=O.p[b.brand]||{};return `<div class="c" style="margin:8px 0"><div class="row2"><b>${esc(b.brand)}</b><span class="m" style="font-size:12px">سعرك ${money(b.price)} ج.م</span></div>
+  <div class="row2" style="gap:8px;margin-top:6px"><div style="flex:1"><label class="m" style="font-size:12px">سعر البيع للزوج</label>${inp(b.brand,"مثال: 150",v.p,'data-shp="'+i+'"')}</div>${b.pprice!=null&&Number(b.pprice)!==Number(b.price)?`<div style="flex:1"><label class="m" style="font-size:12px">بقوة نظر (اختياري)</label>${inp(b.brand,"",v.w,'data-shw="'+i+'"')}</div>`:""}</div>
   <div class="m" data-shg="${i}" style="font-size:12.5px;margin-top:4px"></div></div>`}).join("")}</div>
+  ${ac.length?`<div style="margin-top:10px"><b>المحاليل والماجيك بوكس والحافظات</b>${ac.map((a,i)=>{const v=O.p["acc:"+a.aid]||{};return `<div class="c" style="margin:8px 0"><div class="row2"><b>${esc(a.name)}${a.variant?" "+esc(a.variant):""}</b><span class="m" style="font-size:12px">سعرك ${money(a.price)} ج.م</span></div><label class="m" style="font-size:12px">سعر البيع للقطعة</label>${inp("",""+"مثال",v.p,'data-sha="'+i+'"')}<div class="m" data-shga="${i}" style="font-size:12.5px;margin-top:4px"></div></div>`}).join("")}</div>`:""}
   <div class="row2" style="gap:8px;margin-top:8px"><button class="pb" id="shc" style="flex:1.3">نسخ اللينك</button><button class="pb o" id="shs" style="flex:1">مشاركة</button><button class="pb o" id="shv" style="flex:1">معاينة</button></div><div class="m" id="shm" style="font-size:12.5px;margin-top:6px"></div></div>`;
   document.body.appendChild(m);
   m.onclick=e=>{if(e.target===m||e.target.id==="slsx")m.remove()};
-  const gain=i=>{const b=bs[i],pv=Number(O.p[b.brand]&&O.p[b.brand].p)||0,g=m.querySelector('[data-shg="'+i+'"]');if(!g)return;
-    if(!pv){g.textContent="";return}const d=pv-b.price;g.innerHTML=d<0?'<span style="color:#B3261E">⚠ السعر أقل من سعرك (خسارة '+money(-d)+' ج.م)</span>':"ربحك المتوقع على الزوج: "+money(slNet(d))+" ج.م (بعد خصم "+(SL.fee||0)+"%)"};
-  const save=()=>{O.n=$("#shn").value;O.w=$("#shw").value;slShopPut(O)};
-  m.querySelectorAll("[data-shp]").forEach(inp=>{const i=+inp.dataset.shp;gain(i);inp.oninput=()=>{const k=bs[i].brand;O.p[k]=Object.assign(O.p[k]||{},{p:inp.value});gain(i);save()}});
-  m.querySelectorAll("[data-shw]").forEach(inp=>{const i=+inp.dataset.shw;inp.oninput=()=>{const k=bs[i].brand;O.p[k]=Object.assign(O.p[k]||{},{w:inp.value});save()}});
-  $("#shn").oninput=save;$("#shw").oninput=save;
-  const mk=()=>{save();const r=slShopLink(O);if(!r.count){$("#shm").textContent="اكتبي سعر براند واحد على الأقل.";return null}if(!String(O.w||"").replace(/\D/g,"")){$("#shm").textContent="اكتبي رقم الواتساب بتاعك عشان الطلبات توصلك.";return null}$("#shm").textContent="الكتالوج فيه "+r.count+" براند.";return r.url};
-  $("#shc").onclick=()=>{const u=mk();if(!u)return;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#shm").textContent="اللينك اتنسخ ✅ ابعتيه للعميلات"},()=>prompt("انسخي اللينك:",u))};
-  $("#shs").onclick=async()=>{const u=mk();if(!u)return;if(navigator.share){try{await navigator.share({title:"كتالوج العدسات",text:"شوفي ألوان العدسات المتاحة 🌸",url:u})}catch(e){}}else{(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#shm").textContent="اللينك اتنسخ ✅"},()=>prompt("انسخي اللينك:",u))}};
-  $("#shv").onclick=()=>{const u=mk();if(u)window.open(u,"_blank","noopener")}
+  const gl=(pv,cost,el)=>{if(!el)return;if(!pv){el.textContent="";return}const d=pv-cost;el.innerHTML=d<0?'<span style="color:#B3261E">⚠ السعر أقل من سعرك (خسارة '+money(-d)+' ج.م)</span>':"ربحك المتوقع: "+money(slNet(d))+" ج.م (بعد خصم "+(SL.fee||0)+"%)"};
+  const pv=k=>Number(O.p[k]&&O.p[k].p)||0;
+  let T=0;const save=(now)=>{slShopPut(O);if(!SL.shopOk)return Promise.resolve(null);clearTimeout(T);const run=async()=>{const pr={};Object.keys(O.p).forEach(k=>{const v=O.p[k];if(Number(v.p)>0)pr[k]=Number(v.w)>0?{p:Number(v.p),w:Number(v.w)}:Number(v.p)});
+      if(String(O.w||"").replace(/\D/g,"").length<11){return null}
+      const {data,error}=await sb.rpc("shop_save",{p_name:O.n||"",p_wa:O.w,p_prices:pr});if(error){$("#shm").textContent="تعذر الحفظ: "+error.message;return null}SL.shop={slug:data.slug,name:O.n,wa:O.w,prices:pr};$("#shm").textContent="✔ اتحفظ";return data.slug};
+    if(now)return run();return new Promise(r=>{T=setTimeout(()=>r(run()),700)})};
+  m.querySelectorAll("[data-shp]").forEach(x=>{const i=+x.dataset.shp,k=bs[i].brand;gl(pv(k),bs[i].price,m.querySelector('[data-shg="'+i+'"]'));x.oninput=()=>{O.p[k]=Object.assign(O.p[k]||{},{p:x.value});gl(pv(k),bs[i].price,m.querySelector('[data-shg="'+i+'"]'));save()}});
+  m.querySelectorAll("[data-shw]").forEach(x=>{const i=+x.dataset.shw,k=bs[i].brand;x.oninput=()=>{O.p[k]=Object.assign(O.p[k]||{},{w:x.value});save()}});
+  m.querySelectorAll("[data-sha]").forEach(x=>{const i=+x.dataset.sha,k="acc:"+ac[i].aid;gl(pv(k),ac[i].price,m.querySelector('[data-shga="'+i+'"]'));x.oninput=()=>{O.p[k]=Object.assign(O.p[k]||{},{p:x.value});gl(pv(k),ac[i].price,m.querySelector('[data-shga="'+i+'"]'));save()}});
+  $("#shn").oninput=()=>{O.n=$("#shn").value;save()};$("#shw").oninput=()=>{O.w=$("#shw").value;save()};
+  const mk=async()=>{O.n=$("#shn").value;O.w=$("#shw").value;slShopPut(O);
+    const cnt=Object.keys(O.p).filter(k=>Number(O.p[k].p)>0).length;
+    if(!cnt){$("#shm").textContent="اكتبي سعر منتج واحد على الأقل.";return null}
+    if(String(O.w||"").replace(/\D/g,"").length<11){$("#shm").textContent="اكتبي رقم الواتساب بتاعك (11 رقم) عشان الطلبات توصلك.";return null}
+    if(SL.shopOk){const sl=await save(true);if(!sl)return null;$("#shm").textContent="الكتالوج فيه "+cnt+" منتج.";return slBase()+"shop.html?u="+sl}
+    const r=slShopLink(O);$("#shm").textContent="الكتالوج فيه "+r.count+" منتج.";return r.url};
+  const cp=u=>(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#shm").textContent="اللينك اتنسخ ✅ ابعتيه للعميلات"},()=>prompt("انسخي اللينك:",u));
+  $("#shc").onclick=async()=>{const u=await mk();if(u)cp(u)};
+  $("#shs").onclick=async()=>{const u=await mk();if(!u)return;if(navigator.share){try{await navigator.share({title:"كتالوج العدسات",text:"شوفي ألوان العدسات المتاحة 🌸",url:u})}catch(e){}}else cp(u)};
+  $("#shv").onclick=async()=>{const u=await mk();if(u)window.open(u,"_blank","noopener")}
+}
+/* --- لينك تتبع للعميلة --- */
+async function slTrackShare(id){
+  const o=SL.ord.find(x=>x.id==id),t=SL.tk&&SL.tk[id];if(!o||!t)return;
+  const u=slBase()+"track.html?t="+t,n=String(o.customer||"").split(" ")[0],tx=`أهلاً ${n} 🌸\nتقدري تتابعي أوردرك رقم ${o.no} من هنا:\n${u}`;
+  if(navigator.share){try{await navigator.share({title:"تتبع أوردرك",text:tx});return}catch(e){return}}
+  try{await navigator.clipboard.writeText(tx);alert("اتنسخ ✅ ابعتيه للعميلة")}catch(e){prompt("انسخي الرسالة:",tx)}
+}
+/* --- مفكرة العميلات --- */
+function slNoteOpen(phone){
+  const o=SL.ord.find(x=>normPhone(x.phone)===phone),c=(SL.cr||{})[phone]||{};
+  let m=$("#slnm");if(m)m.remove();m=document.createElement("div");m.id="slnm";
+  m.innerHTML=`<div class="sh2"><div class="row2" style="margin-bottom:8px"><b style="font-size:17px">📝 ${esc(o?o.customer:phone)}</b><button id="slnx" class="chip" style="height:36px">إغلاق</button></div>
+  <label for="cn_fav">اللون أو البراند المفضّل</label><input id="cn_fav" maxlength="100" value="${qa(c.fav||"")}" placeholder="مثال: رمادي طبيعي">
+  <label for="cn_pw">قوة النظر (لو بتستخدم)</label><input id="cn_pw" maxlength="60" value="${qa(c.power||"")}" placeholder="مثال: -2.00 / -1.75">
+  <label for="cn_bd">تاريخ الميلاد (اختياري)</label><input id="cn_bd" type="date" value="${qa(c.birthday||"")}">
+  <label for="cn_nt">ملاحظات</label><textarea id="cn_nt" maxlength="500" rows="3" placeholder="مثال: بتحب التوصيل بعد الظهر">${esc(c.notes||"")}</textarea>
+  <div class="m" id="cn_m" style="font-size:12.5px;margin-top:6px"></div><button class="pb" id="cn_s" style="margin-top:8px;width:100%">حفظ</button></div>`;
+  document.body.appendChild(m);m.onclick=e=>{if(e.target===m||e.target.id==="slnx")m.remove()};
+  $("#cn_s").onclick=async()=>{const v={phone,fav:$("#cn_fav").value.trim(),power:$("#cn_pw").value.trim(),birthday:$("#cn_bd").value||null,notes:$("#cn_nt").value.trim()};
+    const {error}=await sb.rpc("seller_cust_save",{p_phone:phone,p_notes:v.notes,p_birthday:v.birthday||"",p_fav:v.fav,p_power:v.power});
+    if(error){$("#cn_m").textContent=error.message.indexOf("function")>=0?"الميزة دي لسه ما اتفعّلتش من الإدارة":"تعذر الحفظ: "+error.message;return}
+    SL.cr=SL.cr||{};if(v.fav||v.power||v.birthday||v.notes)SL.cr[phone]=v;else delete SL.cr[phone];m.remove();slRender()}
 }
 /* --- بطاقة العرض --- */
 const SLTH=[{n:"كحلي",a:"#0E2142",b:"#2F66A3",t:"#fff",s:"#C3D4F0",p:"#fff",pt:"#0E2142"},{n:"وردي هادي",a:"#FBE3EC",b:"#F4B8CD",t:"#4A1630",s:"#7A3A55",p:"#4A1630",pt:"#fff"},{n:"أسود وذهبي",a:"#0B0B0F",b:"#2A2530",t:"#fff",s:"#D9C48A",p:"#D9C48A",pt:"#0B0B0F"}];
@@ -2123,7 +2188,7 @@ function slHome(){
   <button class="pb l" data-go="wal">المحفظة</button></div>
   <div class="qa4"><button data-go="nw" class="qp"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICO.nw}</svg></i>أوردر جديد</button><button data-go="cat"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICO.cat}</svg></i>الكتالوج</button><button data-qs="1"><i>🔍</i>بحث</button><button data-qai="1"><i>💬</i>اسألي</button></div>
   <div class="g3"><div><b>${money(w.month_orders)}</b><span class="m">أوردر الشهر</span></div><div><b>${money(del)}</b><span class="m">تم التسليم</span></div><div><b>${rate}%</b><span class="m">نسبة التسليم</span></div></div>
-  </div><div class="hm-b">${slAlerts()}${slWeekCard()}${slWinback()}
+  </div><div class="hm-b">${slAlerts()}${slWeekCard()}${slWinback()}${slBdays()}${slTrends()}
   ${(()=>{const t=slTier(del);return `<div class="c" id="slt-tier"><div class="row2"><b>مستواكِ: ${t.name}</b><span class="m" style="font-size:12px">${t.left?"باقي "+t.left+" أوردر مسلّم لمستوى "+t.next:"أعلى مستوى"}</span></div><div style="height:8px;border-radius:4px;background:#E3E8F0;margin-top:8px;overflow:hidden"><div style="width:${t.bar}%;height:100%;background:#12284A"></div></div>${t.pct?`<div class="m" style="font-size:13px;margin-top:6px">مزيّتك الحالية: +${t.pct}% على كل عمولة</div>`:""}${t.left&&(t.nb||t.nbonus)?`<div class="m" style="font-size:13px;margin-top:4px">مستوى ${t.next}: ${t.nb?"+"+t.nb+"% على العمولة":""}${t.nb&&t.nbonus?" ومعاها ":""}${t.nbonus?"مكافأة "+money(t.nbonus)+" ج.م":""}</div>`:""}</div>`})()}
   ${(()=>{const g=w.goal||{},go=Number(g.orders)||0,md=Number(w.month_delivered)||0;if(!go)return "";const pc=Math.min(100,Math.round(md/go*100));return `<div class="c" id="slt-goal"><div class="row2"><b>هدف الشهر</b><span class="m" style="font-size:13px">${md} / ${go} أوردر مسلّم</span></div><div style="height:8px;border-radius:4px;background:#E3E8F0;margin-top:8px;overflow:hidden"><div style="width:${pc}%;height:100%;background:#12284A"></div></div><div class="m" style="font-size:13px;margin-top:6px">${md>=go?"حققتي الهدف"+(Number(g.bonus)>0?" ومكافأتك "+money(g.bonus)+" ج.م اتضافت لمحفظتك":""):(Number(g.bonus)>0?"مكافأة "+money(g.bonus)+" ج.م لما توصلي للهدف، باقي "+(go-md):"باقي "+(go-md)+" أوردر")}</div></div>`})()}
   ${(()=>{const rw=w.reward,ev=rw?Number(rw.every)||0:0,pr=Number(w.delivered_pairs)||0;if(!ev)return "";const k=pr%ev,pc=Math.round(k/ev*100),pz=[Number(rw.amount)>0?money(rw.amount)+" ج.م":"",rw.gift?"هدية: "+esc(rw.gift):""].filter(Boolean).join(" + ");return `<div class="c" id="slt-rw"><div class="row2"><b>مكافأة الأزواج</b><span class="m" style="font-size:13px">${k} / ${ev} زوج مسلّم</span></div><div style="height:8px;border-radius:4px;background:#E3E8F0;margin-top:8px;overflow:hidden"><div style="width:${pc}%;height:100%;background:#0B8F7E"></div></div><div class="m" style="font-size:13px;margin-top:6px">كل ${ev} زوج بيتسلّموا = ${pz}. باقي ${ev-k} زوج.</div></div>`})()}
@@ -2136,7 +2201,7 @@ function slOrd(o,act){
   const s=slst(o),com=Number(o.seller_commission)||0;
   const kd=o.kind==="free"?"🎁 بدون مقابل":o.kind==="replacement"?"🔁 بدل تالف":"";
   const note=o.kind==="free"?(o.seller_review==="pending"?"بانتظار موافقة الإدارة":o.seller_review==="rejected"||["cancelled","refused","unavailable"].includes(o.status)?"بدون خصم":o.status==="delivered"?`اتخصم ${money(o.seller_deduct)} ج.م`:`هيتخصم ${money(o.seller_deduct)} ج.م عند التسليم`):o.kind==="replacement"?"بدون عمولة":o.status==="delivered"?`عمولتك ${money(com)} ج.م`:o.status==="refused"&&(Number(o.ship_fee)||0)>0?`بدون عمولة · اتخصم شحن ${money(o.ship_fee)} ج.م`:["cancelled","refused","unavailable"].includes(o.status)||o.seller_review==="rejected"?"بدون عمولة":`عمولة متوقعة ${money(com)} ج.م`;
-  return `<div class="c oc st-${o.status}"><div class="row2"><div class="oh"><span class="av">${esc(String(o.customer||"?").trim().charAt(0))}</span><div><b>${esc(o.customer)}</b><div class="m" style="font-size:12px">#${o.no} · ${esc(o.order_date)}${kd?" · "+kd:""}</div></div></div><span class="tag ${s[1]}">${s[0]}</span></div>${slSteps(o)}${itemsTbl(o)}${o.status==="waiting"?`<div class="m" style="font-size:13px;margin-top:4px;color:#8A3F0A">⏳ فيه صنف بالطلب${o.eta?" — "+esc(o.eta):" — هنبلغك أول ما يتوفر"}</div>`:""}<div class="row2" style="margin-top:4px"><span class="m" style="font-size:13px">${o.waybill?"بوليصة: "+esc(o.waybill):esc(o.zone)}</span><b style="font-size:13px">${note}</b></div>${act?`<div class="row2" style="gap:8px;margin-top:8px;justify-content:flex-start;flex-wrap:wrap"><a class="chip qk" href="tel:${qa(o.phone)}" aria-label="اتصال">📞 اتصال</a><a class="chip qk" href="https://wa.me/${qa(slDg(o.phone).replace(/^0/,"20"))}" target="_blank" rel="noopener">💬 واتساب</a>${o.waybill?`<button class="chip" style="height:36px" data-trk="${qa(o.waybill)}">تتبع الشحنة</button>`:""}<button class="chip" style="height:36px" data-ro="${o.id}">إعادة طلب</button>${["new","preparing","waiting"].includes(o.status)&&o.seller_review!=="rejected"?`${PM("seller_edit")&&o.kind!=="free"&&o.kind!=="replacement"?`<button class="chip" style="height:36px" data-eo="${o.id}">تعديل</button>`:""}${PM("seller_cancel")?`<button class="chip" style="height:36px;color:#8A3F0A" data-co="${o.id}">إلغاء الأوردر</button>`:""}`:""}</div>`:""}</div>`;
+  return `<div class="c oc st-${o.status}"><div class="row2"><div class="oh"><span class="av">${esc(String(o.customer||"?").trim().charAt(0))}</span><div><b>${esc(o.customer)}</b><div class="m" style="font-size:12px">#${o.no} · ${esc(o.order_date)}${kd?" · "+kd:""}</div></div></div><span class="tag ${s[1]}">${s[0]}</span></div>${slSteps(o)}${itemsTbl(o)}${o.status==="waiting"?`<div class="m" style="font-size:13px;margin-top:4px;color:#8A3F0A">⏳ فيه صنف بالطلب${o.eta?" — "+esc(o.eta):" — هنبلغك أول ما يتوفر"}</div>`:""}<div class="row2" style="margin-top:4px"><span class="m" style="font-size:13px">${o.waybill?"بوليصة: "+esc(o.waybill):esc(o.zone)}</span><b style="font-size:13px">${note}</b></div>${act?`<div class="row2" style="gap:8px;margin-top:8px;justify-content:flex-start;flex-wrap:wrap"><a class="chip qk" href="tel:${qa(o.phone)}" aria-label="اتصال">📞 اتصال</a><a class="chip qk" href="https://wa.me/${qa(slDg(o.phone).replace(/^0/,"20"))}" target="_blank" rel="noopener">💬 واتساب</a>${o.waybill?`<button class="chip" style="height:36px" data-trk="${qa(o.waybill)}">تتبع الشحنة</button>`:""}${SL.tk&&SL.tk[o.id]&&!["cancelled","unavailable"].includes(o.status)?`<button class="chip" style="height:36px" data-tk="${o.id}">🔗 لينك تتبع للعميلة</button>`:""}<button class="chip" style="height:36px" data-ro="${o.id}">إعادة طلب</button>${["new","preparing","waiting"].includes(o.status)&&o.seller_review!=="rejected"?`${PM("seller_edit")&&o.kind!=="free"&&o.kind!=="replacement"?`<button class="chip" style="height:36px" data-eo="${o.id}">تعديل</button>`:""}${PM("seller_cancel")?`<button class="chip" style="height:36px;color:#8A3F0A" data-co="${o.id}">إلغاء الأوردر</button>`:""}`:""}</div>`:""}</div>`;
 }
 function slBadgesUI(){
   const o=SL.ord.filter(x=>x.seller_review!=="rejected"),w=SL.wal,del=Number(w.delivered)||0,ym=today().slice(0,7),mo=o.filter(x=>String(x.order_date).slice(0,7)===ym),md=mo.filter(x=>x.status==="delivered").length,mr=mo.filter(x=>["refused","partial"].includes(x.status)).length;
@@ -2158,7 +2223,7 @@ function slCat(){
   const sfm=c=>!SL.sf||(SL.sf==="od"?["od","odp"].includes(c.st):SL.sf==="low"?c.st==="low":c.st==="ok"||c.st==="pw");
   const bs=slBrands().filter(x=>(!SL.q||slHit(x.brand,SL.q))&&(!SL.bf||x.brand===SL.bf)&&(!SL.sf||x.cols.some(sfm)));
   const sfc=`<div class="chips">${[["","الكل"],["ok","متاح"],["low","كمية قليلة"],["od","بالطلب"]].map(([k,v])=>`<button class="chip ${(SL.sf||"")===k?"on":""}" data-sf="${k}">${v}</button>`).join("")}</div>`;
-  return `<div class="row2"><h2>الكتالوج</h2><button class="pb" data-shop="1" style="padding:0 14px;height:40px">🔗 كتالوجي للعميلات</button></div><div><label for="slq" class="vh">ابحثي</label><input id="slq" placeholder="ابحثي عن براند أو لون" value="${qa(SL.q)}"></div>${sfc}${SL.q?slColorRows(SL.q):""}${SL.q?slAccRows(SL.q,false):""}
+  return `<div class="row2"><h2>الكتالوج</h2><button class="pb" data-shop="1" style="padding:0 14px;height:40px">🔗 كتالوجي للعميلات</button></div><div><label for="slq" class="vh">ابحثي</label><input id="slq" placeholder="ابحثي عن براند أو لون" value="${qa(SL.q)}"></div>${sfc}${!SL.q&&!SL.sf&&!SL.bf?slTrends():""}${SL.q?slColorRows(SL.q):""}${SL.q?slAccRows(SL.q,false):""}
   <div class="g2">${bs.map(x=>{const any=x.cols.some(c=>c.st==="ok"),low=!any&&x.cols.some(c=>c.st==="low"),od=!any&&!low&&x.cols.some(c=>c.st==="od"),s=any?STK.ok:low?STK.low:od?STK.od:STK.out;
     return `<button data-br="${qa(x.brand)}" style="all:unset;cursor:pointer;background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column">${slThumb(x.brand,x.cols,110)}<div style="padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px"><b>${esc(x.brand)}</b><span class="m" style="font-size:12px">${x.cols.length} لون</span><div class="row2"><span class="m" style="font-size:12px">سعرك</span><b>${money(x.price)} ج.م</b></div><span class="tag ${s[1]}" style="align-self:flex-start">${s[0]}</span></div></button>`}).join("")||(slAccRows(SL.q,!SL.q)?"":'<div class="c m">مفيش نتايج</div>')}</div>${SL.q?"":slAccRows("",true)}`;
 }
@@ -2218,7 +2283,7 @@ function slCustList(){
   const m=new Map();SL.ord.filter(o=>o.seller_review!=="rejected").forEach(o=>{const k=normPhone(o.phone);if(!k)return;const c=m.get(k)||{k,name:o.customer,n:0,sum:0,last:o};c.n++;c.sum+=o.status==="delivered"?Number(o.price)||0:0;m.set(k,c)});
   const dueSet=SL.cdue?new Set(slDue().map(x=>x.k)):null;
   const l=[...m.values()].filter(c=>(!dueSet||dueSet.has(c.k))&&(!q||(tk.length&&tk.every(t=>slQ(c.name).includes(t)))||(dg.length>=3&&slDg(c.k).includes(dg)))),now=Date.now();
-  return `<div class="m" style="font-size:13px;margin:6px 0">${l.length} عميلة</div><div class="cl">`+(l.map(c=>{const d=Math.floor((now-new Date(c.last.order_date+"T12:00:00"))/864e5);return `<div class="c"><div class="row2"><b>${esc(c.name)}</b><span class="tag ${d>=20?"lo":"no"}">${d<=0?"النهاردة":"من "+d+" يوم"}</span></div><div class="m" style="font-size:13px">${esc(c.k)} · ${c.n} أوردر${c.sum?" · مبيعات مسلّمة "+money(c.sum)+" ج.م":""}</div><div class="m" style="font-size:13px">آخر أوردر: ${esc(c.last.items)}</div><div class="row2" style="gap:8px;margin-top:8px"><button class="chip" style="flex:1" data-wc="${qa(c.k)}">متابعة واتساب</button><button class="chip" style="flex:1" data-ro="${c.last.id}">أوردر جديد</button></div></div>`}).join("")||'<div class="c m">مفيش عميلات بالبحث ده.</div>')+"</div>"
+  return `<div class="m" style="font-size:13px;margin:6px 0">${l.length} عميلة</div><div class="cl">`+(l.map(c=>{const d=Math.floor((now-new Date(c.last.order_date+"T12:00:00"))/864e5);return `<div class="c"><div class="row2"><b>${esc(c.name)}</b><span class="tag ${d>=20?"lo":"no"}">${d<=0?"النهاردة":"من "+d+" يوم"}</span></div><div class="m" style="font-size:13px">${esc(c.k)} · ${c.n} أوردر${c.sum?" · مبيعات مسلّمة "+money(c.sum)+" ج.م":""}</div><div class="m" style="font-size:13px">آخر أوردر: ${esc(c.last.items)}</div>${(()=>{const r=(SL.cr||{})[c.k];return r?`<div class="m" style="font-size:12.5px;background:#EEF3FB;border-radius:10px;padding:6px 10px;margin-top:6px">${r.fav?"💙 "+esc(r.fav)+" ":""}${r.power?"👁 "+esc(r.power)+" ":""}${r.birthday?"🎂 "+esc(r.birthday)+" ":""}${r.notes?"<br>📝 "+esc(r.notes):""}</div>`:""})()}<div class="row2" style="gap:8px;margin-top:8px"><button class="chip" style="flex:1" data-wc="${qa(c.k)}">متابعة واتساب</button><button class="chip" style="flex:1" data-ro="${c.last.id}">أوردر جديد</button><button class="chip" style="flex:0 0 auto" data-cn="${qa(c.k)}" aria-label="ملاحظات">📝</button></div></div>`}).join("")||'<div class="c m">مفيش عميلات بالبحث ده.</div>')+"</div>"
 }
 function slWallet(){
   const w=SL.wal,hd=SL.cat.hold_days,KL={commission:"عمولة",reversal:"تعديل عمولة",payout:"تحويل ليكي",deduct:"خصم",adjust:"تسوية",settle:"سداد منك"};
@@ -2252,6 +2317,10 @@ function slBind(){
     slRemSet(e.dataset.wc);
     window.open("https://wa.me/"+waNum(c.phone)+"?text="+encodeURIComponent(`أهلاً ${n} 🌸\nمعاكي ${S.name} من Classy Eyes.\n${d>=20?"عدستك"+(it?" ("+it+")":"")+" بقالها حوالي "+d+" يوم، قربت تخلص؟ تحبي أجهزلك نفس الأوردر ولا تجربي لون جديد؟":"عجبتك العدسات؟ لو حابة أي حاجة تانية أنا موجودة."} 💙`),"_blank")});
   on("[data-due]",()=>{SL.ov="cust";SL.cdue=1;go("ord")});
+  on("[data-trb]",e=>{SL.tab="cat";SL.brand=e.dataset.trb;SL.cq="";slRender();window.scrollTo(0,0)});
+  on("[data-tk]",e=>slTrackShare(e.dataset.tk));
+  on("[data-cn]",e=>slNoteOpen(e.dataset.cn));
+  on("[data-bd]",e=>{const o=SL.ord.find(x=>normPhone(x.phone)===e.dataset.bd);if(!o)return;const n=String(o.customer).split(" ")[0];window.open("https://wa.me/"+waNum(o.phone)+"?text="+encodeURIComponent(`كل سنة وانتي طيبة يا ${n} 🎂🌸\nمعاكي ${S.name} من Classy Eyes، وكل عام وانتي أحلى.`),"_blank")});
   on("[data-cdue]",e=>{SL.cdue=e.dataset.cdue==="1"?1:0;slRender()});
   on("[data-ro]",e=>{const o=SL.ord.find(x=>String(x.id)===e.dataset.ro);if(!o)return;SL.cart={};SL.acart={};SL.pl=[];SL.pwf=null;let miss=0;(o.lines||[]).forEach(l=>{if((SL.cat.items||[]).some(i=>i.sid===l.sid&&i.st!=="out"))SL.cart[l.sid]=Math.min(Number(l.q)||1,20);else miss++});(o.acc||[]).forEach(l=>{if(((SL.cat&&SL.cat.acc)||[]).some(i=>i.aid===l.aid))SL.acart[l.aid]=Math.min(Number(l.q)||1,20);else miss++});
     SL.f={customer:o.customer,phone:o.phone,zone:o.zone,address:o.address};SL.msg="";
@@ -2295,7 +2364,7 @@ function slBind(){
   {const ph=$("#sf_phone");if(ph){const hint=()=>{let h=$("#slhint");if(!h){ph.insertAdjacentHTML("afterend",'<div class="m" id="slhint" style="font-size:12.5px;color:#0B5E54;margin-top:4px"></div>');h=$("#slhint")}return h};
     const fill=()=>{const k=ph11(ph.value);if(!k||SL.edit)return;const o=SL.ord.filter(x=>normPhone(x.phone)===normPhone(k)).sort((a,b)=>b.id-a.id)[0];if(!o)return;let n=0;
       [["customer",o.customer],["zone",o.zone],["address",o.address]].forEach(([f,val])=>{const e=$("#sf_"+f);if(e&&!e.value.trim()&&val){e.value=val;n++}});
-      if(n){rd();hint().textContent="✔ عميلة سابقة، اتملت بياناتها. راجعي العنوان."}else if(!SL.ord.length){}else hint().textContent="✔ عميلة سابقة"};
+      const cr=(SL.cr||{})[normPhone(k)],ex=cr?" · 📝 "+[cr.fav,cr.power,cr.notes].filter(Boolean).join(" / "):"";if(n){rd();hint().textContent="✔ عميلة سابقة، اتملت بياناتها. راجعي العنوان."+ex}else hint().textContent="✔ عميلة سابقة"+ex};
     ph.addEventListener("input",fill);fill()}}
   on("[data-kind]",e=>{rd();SL.kind=e.dataset.kind;SL.msg="";slRender()});
   on("[data-ddel]",e=>{rd();SL.defs.splice(Number(e.dataset.ddel),1);slRender()});
