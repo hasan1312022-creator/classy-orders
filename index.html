@@ -145,7 +145,7 @@ const SUPABASE_URL="https://dyxyjslpbpabfpdppsue.supabase.co";
 const SUPABASE_KEY="sb_publishable_ZBUimKgT3pGso9rmsthZRQ_b0iKjKhp";
 /* ======================================================== */
 const DOMAIN="@classyorders.com";
-const ST={new:"جديد",preparing:"جاري التجهيز",shipped:"تم الشحن",indelivery:"قيد التوصيل",unavailable:"غير متوفر",delivered:"تم التسليم",refused:"العميل رفض الاستلام",partial:"استلام جزئي",cancelled:"ملغي",waiting:"في انتظار التوفير"};
+const ST={new:"جديد",preparing:"جاري التجهيز",shipped:"طلب بيك أب",indelivery:"قيد التوصيل",unavailable:"غير متوفر",delivered:"تم التسليم",refused:"العميل رفض الاستلام",partial:"استلام جزئي",cancelled:"ملغي",waiting:"في انتظار التوفير"};
 const ROLES={admin:"أدمن",mod:"مودريتور",ship:"مجهّز/شاحن",seller:"سيلر"};
 function PM(p){return S.role==="admin"||(S.perms||[]).includes(p)}
 const modSt=()=>S.role==="mod"&&PM("orders_edit")&&PM("status_change");
@@ -608,9 +608,15 @@ confirm:`أهلاً {n} 🌸
 عنوان التوصيل: {ad}
 هنبلغك أول ما الأوردر يتشحن. ولو فيه أي تعديل ابعتيلنا هنا.`,
 ship:`أهلاً {n} 🌸
-أوردرك رقم {no} اتشحن 🚚
-المبلغ المطلوب عند الاستلام: {tot} ج.م{wb}
-مندوب الشحن هيتواصل معاكي على رقمك، فياريت تكوني متاحة.`,
+أوردرك من Classy Eyes اتشحن 🚚
+
+📦 محتويات الأوردر:
+{itl}
+
+💰 المطلوب عند الاستلام (شامل الشحن): {tot} ج.م{wb}
+
+📞 مندوب الشحن هيتواصل معاكي على رقمك، فياريت تكوني متاحة.
+Be Classy ✨`,
 done:`شكرًا يا {n} 💙
 تم تسليم أوردرك رقم {no}، ونتمنى العدسات تعجبك.
 لو عندك أي ملاحظة كلمينا في أي وقت.
@@ -622,7 +628,7 @@ na:`أهلاً {n} 🌸
 function waSend(id,k){
   const o=S.orders.find(x=>x.id==id);if(!o||!k)return;
   let p=String(o.phone||"").replace(/\D/g,"");if(p.startsWith("0020"))p=p.slice(2);else if(p.startsWith("0"))p="2"+p;
-  const txt=WA[k].replace("{n}",o.customer).replace("{no}",o.no).replace("{it}",o.items).replace("{tot}",o.total).replace("{wb}",o.waybill?"\nرقم الشحنة: "+o.waybill:"").replace("{ad}",(o.zone?o.zone+" - ":"")+o.address);
+  const txt=WA[k].replace("{n}",o.customer).replace("{no}",o.no).replace("{it}",o.items).replace("{itl}",String(o.items||"").split(/\s*[،,\n]\s*|\s+\+\s+/).filter(Boolean).map(x=>"• "+x).join("\n")).replace("{tot}",o.total).replace("{wb}",o.waybill?"\n🔖 رقم الشحنة: "+o.waybill:"").replace("{ad}",(o.zone?o.zone+" - ":"")+o.address);
   window.open("https://wa.me/"+p+"?text="+encodeURIComponent(txt),"_blank");
 }
 const canSt=()=>S.role==="admin"||(S.role==="ship"&&PM("orders_edit"))||modSt();
@@ -686,7 +692,7 @@ function homeView(){
   const late=(S.late||[]).length,wt=(S.wait||[]).length,nw=S.newc||0;
   const at=[[nw,"🆕","أوردر جديد بانتظار التجهيز","list","s-new"],[late,"⏰","أوردر متأخر (قيد التوصيل 5 أيام أو أكتر)","late","s-refused"],[wt,"⏳","أوردر في انتظار التوفير","list","s-waiting"]].filter(x=>x[0]>0);
   h+=at.length?`<div class="atn">${at.map(x=>`<button class="at ${x[4]}" data-nt="${x[3]}"><b>${x[0]}</b><span>${x[1]} ${x[2]}</span></button>`).join("")}</div>`:`<div class="atn ok">✅ مفيش حاجة متأخرة ولا مستنية دلوقتي</div>`;
-  h+=`<div class="sh">أوردرات النهارده</div><div class="kg">${kp(td.length,"🧾","الإجمالي","")}${kp(c(td,o=>o.status==="new"),"🆕","جديدة","s-new")}${kp(c(td,o=>o.status==="preparing"),"🛠️","جاري التجهيز","s-preparing")}${kp(c(td,o=>["shipped","indelivery"].includes(o.status)),"📦","تم الشحن","s-shipped")}${kp(c(td,o=>o.status==="delivered"),"✅","تم التسليم","s-delivered")}${kp(c(td,o=>o.status==="cancelled"),"🚫","ملغية","s-cancelled")}</div>`;
+  h+=`<div class="sh">أوردرات النهارده</div><div class="kg">${kp(td.length,"🧾","الإجمالي","")}${kp(c(td,o=>o.status==="new"),"🆕","جديدة","s-new")}${kp(c(td,o=>o.status==="preparing"),"🛠️","جاري التجهيز","s-preparing")}${kp(c(td,o=>["shipped","indelivery"].includes(o.status)),"📦","طلب بيك أب","s-shipped")}${kp(c(td,o=>o.status==="delivered"),"✅","تم التسليم","s-delivered")}${kp(c(td,o=>o.status==="cancelled"),"🚫","ملغية","s-cancelled")}</div>`;
   if(adm&&S.lbLoaded){const dd=S.lastBk?Math.floor((Date.now()-new Date(S.lastBk.at))/864e5):null;
     h+=dd===null||dd>=7?`<div class="card" style="border:1.5px solid var(--bad,#c0392b)"><b>🛡️ ${dd===null?"لسه ماعملتيش نسخة احتياطية كاملة":"آخر نسخة احتياطية من "+dd+" يوم"}</b><p class="m">الداتا على Supabase المجاني من غير نسخ تلقائي. اعملي نسخة كل أسبوع (دقيقة واحدة).</p><button class="btn" data-nt="export">اعملي نسخة دلوقتي</button></div>`:`<div class="m" style="margin-bottom:6px">🛡️ آخر نسخة احتياطية من ${dd} يوم ✅</div>`}
   // آخر 7 أيام (من أول الشهر بس)
@@ -1393,7 +1399,7 @@ body{overscroll-behavior-y:contain}
 }
 `;
 const ICO={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',cat:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',nw:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',ord:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',wal:'<path d="M3 7a2 2 0 0 1 2-2h14v4"/><path d="M3 7v11a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2z"/><path d="M16 14h2"/>'};
-const SLST={new:["جديد","no"],preparing:["جاري التجهيز","bl"],shipped:["تم الشحن","bl"],indelivery:["قيد التوصيل","bl"],unavailable:["غير متوفر","lo"],delivered:["تم التسليم","ok"],refused:["العميل رفض الاستلام","lo"],partial:["استلام جزئي","lo"],cancelled:["ملغي","lo"],waiting:["في انتظار التوفير","lo"]};
+const SLST={new:["جديد","no"],preparing:["جاري التجهيز","bl"],shipped:["طلب بيك أب","bl"],indelivery:["قيد التوصيل","bl"],unavailable:["غير متوفر","lo"],delivered:["تم التسليم","ok"],refused:["العميل رفض الاستلام","lo"],partial:["استلام جزئي","lo"],cancelled:["ملغي","lo"],waiting:["في انتظار التوفير","lo"]};
 const slst=o=>o.seller_review==="pending"?["بانتظار المراجعة","no"]:o.seller_review==="rejected"?["مرفوض","lo"]:(SLST[o.status]||["",""]);
 const STK={ok:["متوفر","ok"],low:["كمية قليلة","lo"],out:["نفد","no"],od:["بالطلب","bl"],pw:["متوفر بنظر فقط","ok"],odp:["باور بالطلب","bl"]};
 /* ===== مساعد السيلر v2: قواعد بدون سيرفر ولا تكلفة، بيقرا بس من بيانات السيلر نفسها ===== */
