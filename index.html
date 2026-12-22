@@ -2133,7 +2133,7 @@ function slPwBox(c){
   const okP=slPlanoOk(c),hasS=(c.pw||[]).length>0,hasM=(c.spw||[]).length>0;
   const side=(sd,lbl)=>{const m=f[sd+"m"],v=f[sd+"p"],list=m==="s"?c.pw:m==="m"?c.spw:[];
     return `<div style="flex:1;min-width:140px"><label class="m">${lbl}</label><select data-pm="${sd}">${okP?`<option value="p" ${m==="p"?"selected":""}>بلانو</option>`:""}${hasS?`<option value="s" ${m==="s"?"selected":""}>من المتوفر عندنا</option>`:""}${hasM?`<option value="m" ${m==="m"?"selected":""}>بالطلب (هيتأخر)</option>`:""}</select>${m!=="p"?`<select data-pp="${sd}" aria-label="الدرجة"><option value="">الدرجة</option>${list.map(x=>`<option value="${qa(x)}" ${x===v?"selected":""}>${esc(x)}</option>`).join("")}</select>`:""}</div>`};
-  return `<div class="c" style="background:#F6F9FE;margin:4px 0 8px"><b>${esc(c.color)} بنظر</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${side("r","العين اليمين")}${side("l","العين الشمال")}</div><div class="row2" style="margin-top:8px"><label class="m" for="pwq">عدد الأزواج</label><input id="pwq" type="number" min="1" max="20" inputmode="numeric" value="${f.q}" style="max-width:80px"></div>${f.rm==="m"||f.lm==="m"?'<div class="m" style="font-size:12px;color:#8A3F0A;margin-top:6px">الدرجة اللي بالطلب هتتأخر، والأوردر هيدخل في انتظار التوفير.</div>':""}<div class="m" id="pwmsg" style="color:#8A3F0A">${esc(f.msg||"")}</div><div style="display:flex;gap:8px"><button class="pb" data-pwok="1">إضافة للأوردر</button><button class="pb o" data-pwx="1">إلغاء</button></div></div>`}
+  return `<div class="c" style="background:#F6F9FE;margin:4px 0 8px"><b>${esc(c.color)} بنظر</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${side("r","العين اليمين")}${side("l","العين الشمال")}</div><div class="row2" style="margin-top:8px"><label class="m" for="pwq">عدد الأزواج</label><input id="pwq" type="number" min="1" max="300" inputmode="numeric" value="${f.q}" style="max-width:80px"></div>${f.rm==="m"||f.lm==="m"?'<div class="m" style="font-size:12px;color:#8A3F0A;margin-top:6px">الدرجة اللي بالطلب هتتأخر، والأوردر هيدخل في انتظار التوفير.</div>':""}<div class="m" id="pwmsg" style="color:#8A3F0A">${esc(f.msg||"")}</div><div style="display:flex;gap:8px"><button class="pb" data-pwok="1">إضافة للأوردر</button><button class="pb o" data-pwx="1">إلغاء</button></div></div>`}
 
 const slDg=t=>slD(t).replace(/\D/g,"");
 const slToday=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Africa/Cairo"});
@@ -2639,10 +2639,10 @@ function slBind(){
   on("[data-cn]",e=>slNoteOpen(e.dataset.cn));
   on("[data-bd]",e=>{const o=SL.ord.find(x=>normPhone(x.phone)===e.dataset.bd);if(!o)return;const n=String(o.customer).split(" ")[0];window.open("https://wa.me/"+waNum(o.phone)+"?text="+encodeURIComponent(`كل سنة وانتي طيبة يا ${n} 🎂🌸\nمعاكي ${S.name} من Classy Eyes، وكل عام وانتي أحلى.`),"_blank")});
   on("[data-cdue]",e=>{SL.cdue=e.dataset.cdue==="1"?1:0;slRender()});
-  on("[data-ro]",e=>{const o=SL.ord.find(x=>String(x.id)===e.dataset.ro);if(!o)return;SL.cart={};SL.acart={};SL.pl=[];SL.pwf=null;let miss=0;(o.lines||[]).forEach(l=>{if((SL.cat.items||[]).some(i=>i.sid===l.sid&&i.st!=="out"))SL.cart[l.sid]=Math.min(Number(l.q)||1,20);else miss++});(o.acc||[]).forEach(l=>{if(((SL.cat&&SL.cat.acc)||[]).some(i=>i.aid===l.aid))SL.acart[l.aid]=Math.min(Number(l.q)||1,20);else miss++});
+  on("[data-ro]",e=>{const o=SL.ord.find(x=>String(x.id)===e.dataset.ro);if(!o)return;SL.cart={};SL.acart={};SL.pl=[];SL.pwf=null;let miss=0;(o.lines||[]).forEach(l=>{if((SL.cat.items||[]).some(i=>i.sid===l.sid&&i.st!=="out"))SL.cart[l.sid]=Math.min(Number(l.q)||1,300);else miss++});(o.acc||[]).forEach(l=>{if(((SL.cat&&SL.cat.acc)||[]).some(i=>i.aid===l.aid))SL.acart[l.aid]=Math.min(Number(l.q)||1,300);else miss++});
     SL.f={customer:o.customer,phone:o.phone,zone:o.zone,address:o.address};SL.msg="";
     if(!Object.keys(SL.cart).length&&!Object.keys(SL.acart).length){alert("الأصناف دي مش متاحة حاليًا. اختاري من الكتالوج.");SL.tab="cat"}else{if(miss)alert("بعض الأصناف مش متاحة دلوقتي وما اتضافتش.");SL.tab="nw"}SL.brand=null;slRender();window.scrollTo(0,0)});
-  on("[data-eo]",e=>{const o=SL.ord.find(x=>String(x.id)===e.dataset.eo);if(!o)return;SL.cart={};SL.acart={};SL.pl=[];SL.pwf=null;let miss=0;(o.lines||[]).forEach(l=>{if((SL.cat.items||[]).some(i=>i.sid===l.sid)){if(l.pe!=null&&(l.pr||l.pl)){SL.pl.push({k:++SL.pk,sid:l.sid,q:Math.min(Number(l.q)||1,20),rm:l.pr?(l.prs?"s":"m"):"p",lm:l.pl?(l.pls?"s":"m"):"p",rp:l.pr||"",lp:l.pl||""})}else SL.cart[l.sid]=Math.min(Number(l.q)||1,20)}else miss++});(o.acc||[]).forEach(l=>{if(((SL.cat&&SL.cat.acc)||[]).some(i=>i.aid===l.aid))SL.acart[l.aid]=Math.min(Number(l.q)||1,20);else miss++});
+  on("[data-eo]",e=>{const o=SL.ord.find(x=>String(x.id)===e.dataset.eo);if(!o)return;SL.cart={};SL.acart={};SL.pl=[];SL.pwf=null;let miss=0;(o.lines||[]).forEach(l=>{if((SL.cat.items||[]).some(i=>i.sid===l.sid)){if(l.pe!=null&&(l.pr||l.pl)){SL.pl.push({k:++SL.pk,sid:l.sid,q:Math.min(Number(l.q)||1,300),rm:l.pr?(l.prs?"s":"m"):"p",lm:l.pl?(l.pls?"s":"m"):"p",rp:l.pr||"",lp:l.pl||""})}else SL.cart[l.sid]=Math.min(Number(l.q)||1,300)}else miss++});(o.acc||[]).forEach(l=>{if(((SL.cat&&SL.cat.acc)||[]).some(i=>i.aid===l.aid))SL.acart[l.aid]=Math.min(Number(l.q)||1,300);else miss++});
     if(miss)alert("بعض الأصناف مش متاحة دلوقتي وما اتحمّلتش. ضيفيها من الكتالوج لو لسه عايزاها.");
     SL.f={customer:o.customer,phone:o.phone,phone2:o.phone2||"",zone:o.zone,address:o.address,notes:o.notes||"",price:o.price};SL.p2old=!!o.phone2;SL.edit=o.id;SL.editNo=o.no;SL.msg="";SL.tab="nw";SL.brand=null;slRender();window.scrollTo(0,0)});
   on("[data-ce]",()=>{SL.edit=null;SL.cart={};SL.acart={};SL.pl=[];SL.pwf=null;SL.f={};SL.msg="";SL.tab="ord";slRender()});
@@ -2650,10 +2650,10 @@ function slBind(){
   on("[data-pf]",e=>showProof(e.dataset.pf));
   on("[data-cp]",()=>{const t=((SL.info[SL.brand]||{}).post)||"";if(!t)return alert("مفيش منشور لسه");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert("تم النسخ"),()=>prompt("انسخي النص:",t))});
   on("#refcp",()=>{const t=$("#reflink").value;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert("تم نسخ اللينك"),()=>prompt("انسخي اللينك:",t))});
-  on("[data-apl]",e=>{const k=e.dataset.apl;SL.acart[k]=Math.min((SL.acart[k]||0)+1,20);slRender()});
+  on("[data-apl]",e=>{const k=e.dataset.apl;SL.acart[k]=Math.min((SL.acart[k]||0)+1,300);slRender()});
   on("[data-amn]",e=>{const k=e.dataset.amn;SL.acart[k]=Math.max((SL.acart[k]||0)-1,0);if(!SL.acart[k])delete SL.acart[k];slRender()});
   on("[data-arm]",e=>{delete SL.acart[e.dataset.arm];slRender()});
-  on("[data-pl]",e=>{const k=e.dataset.pl;SL.cart[k]=Math.min((SL.cart[k]||0)+1,20);slRender()});
+  on("[data-pl]",e=>{const k=e.dataset.pl;SL.cart[k]=Math.min((SL.cart[k]||0)+1,300);slRender()});
   on("[data-mn]",e=>{const k=e.dataset.mn;SL.cart[k]=Math.max((SL.cart[k]||0)-1,0);if(!SL.cart[k])delete SL.cart[k];slRender()});
   on("[data-pwadd]",e=>{const c=(SL.cat.items||[]).find(i=>String(i.sid)===e.dataset.pwadd);if(!c)return;const m=slPlanoOk(c)?"p":(c.pw||[]).length?"s":"m";SL.pwf={sid:c.sid,q:1,rm:m,lm:m,rp:"",lp:"",msg:""};slRender()});
   A().querySelectorAll("[data-pm]").forEach(e=>e.onchange=()=>{const f=SL.pwf;if(!f)return;const sd=e.dataset.pm;f[sd+"m"]=e.value;f[sd+"p"]="";f.msg="";f.q=Math.max(1,Math.min(20,parseInt(($("#pwq")||{}).value)||f.q));slRender()});
@@ -2662,7 +2662,7 @@ function slBind(){
   on("[data-pwx]",()=>{SL.pwf=null;slRender()});
   on("[data-pwok]",()=>{const f=SL.pwf;if(!f)return;f.q=Math.max(1,Math.min(20,parseInt(($("#pwq")||{}).value)||f.q));
     if((f.rm!=="p"&&!f.rp)||(f.lm!=="p"&&!f.lp)){f.msg="اختاري الدرجة لكل عين";return slRender()}
-    if(f.rm==="p"&&f.lm==="p"){SL.cart[f.sid]=Math.min((SL.cart[f.sid]||0)+f.q,20);SL.pwf=null;return slRender()}
+    if(f.rm==="p"&&f.lm==="p"){SL.cart[f.sid]=Math.min((SL.cart[f.sid]||0)+f.q,300);SL.pwf=null;return slRender()}
     SL.pl.push({k:++SL.pk,sid:f.sid,q:f.q,rm:f.rm,lm:f.lm,rp:f.rm==="p"?"":f.rp,lp:f.lm==="p"?"":f.lp});SL.pwf=null;slRender()});
   on("[data-pdel]",e=>{SL.pl=SL.pl.filter(l=>String(l.k)!==e.dataset.pdel);slRender()});
   on("#st_cp",()=>{const n=$("#st_num").textContent;try{navigator.clipboard.writeText(n);alert("تم نسخ الرقم")}catch(e){prompt("انسخي الرقم",n)}});
