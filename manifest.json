@@ -1,7 +1,7 @@
 {
-  "name": "Classy Eyes — نظام الأوردرات",
-  "short_name": "Classy Eyes",
-  "description": "نظام أوردرات كلاسي ايز",
+  "name": "Kasbana Beauty — نظام الأوردرات",
+  "short_name": "Kasbana",
+  "description": "كسبانة بيوتي: نظام الأوردرات والسيلرات",
   "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",
