@@ -208,6 +208,8 @@ async function sgBack(){
   try{
     const away=Date.now()-SG.hid,r=await sgRefresh(false);
     if(r==="gone")return sgOut();
+    if(r==="ok"&&away>45000){const {data:me}=await sb.from("profiles").select("role").eq("id",S.user.id).maybeSingle();
+      if(!me){const r2=await sgRefresh(true);if(r2==="gone")return sgOut();if(r2==="ok"){const q=await sb.from("profiles").select("role").eq("id",S.user.id).maybeSingle();if(!q.data)return sgOut()}}}
     if(r==="ok"&&away>45000){
       const ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
       if(S.role==="seller"){await slLoad();if(!typing&&SL.tab!=="nw")slRender()}
@@ -222,7 +224,10 @@ async function init(){
   const {data}=await sb.auth.getSession();
   if(!data.session)return new URLSearchParams(location.search).get("signup")?signupView():loginView();
   S.user=data.session.user;
-  const {data:p}=await sb.from("profiles").select("name,role,app_status").eq("id",S.user.id).single();
+  let {data:p}=await sb.from("profiles").select("name,role,app_status").eq("id",S.user.id).single();
+  if(!p){/* جلسة قديمة: السيرفر مش شايف الحساب، فنجدد الجلسة ونجرب مرة تانية، ولو لسه فاضي نرجّع شاشة الدخول بدل صفحة فاضية */
+    const r=await sgRefresh(true);if(r==="ok"){const q=await sb.from("profiles").select("name,role,app_status").eq("id",S.user.id).single();p=q.data}
+    if(!p){if(r!=="net")return sgOut();toast("مفيش اتصال، جرّبي تاني")}}
   S.role=p&&p.role;S.name=p&&p.name;S.app=p&&p.app_status;
   if(S.role&&S.role!=="admin"){const {data:pm}=await sb.rpc("my_perms");S.perms=Array.isArray(pm)?pm:[]}
   if(S.role==="seller")return sellerApp();
