@@ -169,7 +169,7 @@ const BRAND=`<div class="lkb"><img class="lkl" src="${LK_L}" alt="Kasbana Beauty
 const LD={n:0,until:0,t:0,nv:0},ldRef=()=>{const on=LD.n>0||Date.now()<LD.until;document.body.classList.toggle("ld",on);clearTimeout(LD.t);if(!on)return;LD.t=setTimeout(ldRef,LD.n>0?400:Math.max(30,LD.until-Date.now()+20))},
   ldFetch=(...a)=>{LD.n++;ldRef();return fetch(...a).finally(()=>{LD.n=Math.max(0,LD.n-1);ldRef()})},
   busy=on=>{LD.nv=Math.max(0,LD.nv+(on?1:-1));if(!on&&LD.nv>0)return;document.body.classList.toggle("lds",LD.nv>0);if(LD.nv>0){clearTimeout(LD.fs);LD.fs=setTimeout(()=>{LD.nv=0;document.body.classList.remove("lds")},25000)}};
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:ldFetch}});
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:ldFetch},auth:{storageKey:"kasbana-sys-auth"}});
 const busyNav=on=>{if(on){clearTimeout(LD.nt);LD.nt=setTimeout(()=>{LD.nvOn=1;LD.nv++;document.body.classList.add("lds")},1300)}else{clearTimeout(LD.nt);if(LD.nvOn){LD.nvOn=0;LD.nv=Math.max(0,LD.nv-1);if(!LD.nv)document.body.classList.remove("lds")}}};
 const skelHtml=()=>'<div class="sk"><i class="skl h" style="width:55%"></i><i class="skl"></i><i class="skl" style="width:80%"></i></div>'+'<div class="sk"><i class="skl" style="width:35%"></i><i class="skl"></i><i class="skl"></i><i class="skl" style="width:65%"></i></div>'+'<div class="sk"><i class="skl" style="width:45%"></i><i class="skl"></i><i class="skl" style="width:70%"></i></div>';
 function showSkel(){const c=document.querySelector(".cnt");if(c){c.classList.remove("pgi");c.innerHTML=skelHtml()}}
@@ -206,7 +206,7 @@ async function sgRefresh(force){
 function sgOut(why){if(SG.out)return;SG.out=true;
   try{localStorage.setItem("sgwhy",JSON.stringify({t:Date.now(),why:SG.err||why||"غير معروف",ev:why||"",life:SG.life||null,left:SG.left,away:SG.hid?Math.round((Date.now()-SG.hid)/1000):null}))}catch(e){}
   try{toast("الجلسة انتهت، سجّلي دخول تاني")}catch(e){}
-  setTimeout(()=>{try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()},1200)}
+  setTimeout(()=>{try{Object.keys(localStorage).filter(k=>k.indexOf("kasbana-sys-auth")===0).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()},1200)}
 async function sgBack(){
   if(SG.busy||!S.user||SG.out)return;SG.busy=true;
   try{
@@ -479,8 +479,8 @@ function cmdk(){
   d.onclick=e=>{if(e.target===d)close()};draw();inp.focus();
 }
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"&&S.role&&S.role!=="seller"&&document.body.classList.contains("adm")){e.preventDefault();$("#cmk")?$("#cmk").remove():cmdk()}});
-async function logout(){SG.out=true;try{await Promise.race([sb.auth.signOut(),new Promise(r=>setTimeout(r,3000))])}catch(e){}
-  try{try{await sb.auth.signOut({scope:"local"})}catch(e){}Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
+async function logout(){SG.out=true;
+  try{try{await Promise.race([sb.auth.signOut({scope:"local"}),new Promise(r=>setTimeout(r,1000))])}catch(e){}Object.keys(localStorage).filter(k=>k.indexOf("kasbana-sys-auth")===0).forEach(k=>localStorage.removeItem(k))}catch(e){}
   location.reload()}
 function formView(){
   const o=S.edit?S.orders.find(x=>x.id===S.edit)||{}:{};
