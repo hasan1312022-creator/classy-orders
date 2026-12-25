@@ -888,8 +888,13 @@ function pinvHist(){const L=S.pinvs||[];if(!L.length)return "";
     return `<div style="border-top:1px solid var(--bd);padding:8px 0;${can?"":"opacity:.55"}"><div class="hd"><span><b>فاتورة #${v.id}</b> · ${esc(v.inv_date)}${v.note?" · "+esc(v.note):""}${can?"":" · <b>ملغية</b>"+(v.cancel_note?" ("+esc(v.cancel_note)+")":"")}</span>${can?`<button class="btn sec" style="margin:0;padding:4px 10px;min-width:0" data-pic="${v.id}">إلغاء الفاتورة</button>`:""}</div>${ls.slice().sort((a,b)=>a.id-b.id).map(x=>`<div class="m" style="margin:2px 0">${esc(x.brand)} ${esc(x.color)} — ${x.kind==="power"?`باور ${pwTxt(x.power)}: ${x.qty} فردة`:`بلانو: ${x.qty} جوز`}${x.created_new?" 🆕":""}</div>`).join("")}</div>`}).join("")}</details>`}
 function pinvDraw(){
   const box=document.getElementById("pinvbox");if(!box)return;const P=S.pinv=S.pinv||PI0();
-  if(!P.open){box.innerHTML=`<div class="card"><div class="hd"><b>🧾 فاتورة شراء</b><button class="btn" id="pi_open" style="margin:0">+ فاتورة جديدة</button></div><div class="m">لما بتجيبي أصناف: اكتبي البراند واللون والنوع والكمية لكل سطر، والسيستم يضيفها للمخزون على طول (ولو البراند أو اللون جديد بيتعمل لوحده).</div></div>`+pinvHist();
-    document.getElementById("pi_open").onclick=()=>{P.open=true;pinvDraw()};bindHist();return}
+  if(!P.open){box.innerHTML=`<div class="card"><div class="hd"><b>🧾 فاتورة شراء</b><button class="btn" id="pi_open" style="margin:0">+ فاتورة جديدة</button></div><div style="margin:6px 0"><button class="btn sec" id="pi_rel" style="margin:0;padding:6px 12px;min-width:0">🔄 فحص الأوردرات المستنية دلوقتي</button> <span class="m" id="pi_relm"></span></div><div class="m">لما بتجيبي أصناف: اكتبي البراند واللون والنوع والكمية لكل سطر، والسيستم يضيفها للمخزون على طول (ولو البراند أو اللون جديد بيتعمل لوحده).</div></div>`+pinvHist();
+    document.getElementById("pi_open").onclick=()=>{P.open=true;pinvDraw()};
+    document.getElementById("pi_rel").onclick=async e=>{const m=document.getElementById("pi_relm"),bt=e.currentTarget;bt.disabled=true;m.textContent="بفحص...";const {data,error}=await sb.rpc("od_release_now");bt.disabled=false;
+      if(error){m.textContent="تعذر الفحص: "+error.message;return}
+      const rl=Array.isArray(data)?data:[];if(!rl.length){m.textContent="مفيش أوردر جاهز يتحوّل (كل المستنيين لسه ناقص منهم صنف)";return}
+      S.snT=0;busy(1);try{await load()}finally{busy(0)}render();toast("اتحوّل "+rl.length+" أوردر لـ«جديد» (رقم "+rl.map(x=>x.no).join("، ")+")")};
+    bindHist();return}
   const brands=Array.from(new Set((S.stock||[]).map(x=>x.brand))).sort((a,b)=>a.localeCompare(b,"ar"));
   box.innerHTML=`<div class="card"><div class="hd"><b>🧾 فاتورة شراء جديدة</b><button class="btn sec" id="pi_x" style="margin:0;padding:4px 10px;min-width:0">إغلاق</button></div>
   <div class="row"><div><label>التاريخ</label><input type="date" id="pi_d" value="${qa(P.date)}"></div><div><label>ملاحظة (اختياري)</label><input id="pi_n" value="${qa(P.note)}" placeholder="مثلًا: شحنة من المكتب"></div></div>
@@ -921,7 +926,7 @@ function pinvDraw(){
     if(!confirm(`حفظ الفاتورة؟\n${out.length} سطر: ${pairs} جوز بلانو + ${eyes} فردة باور.\nهتتضاف للمخزون على طول.`))return;
     const b=q("#pi_save");b.disabled=true;const {data,error}=await sb.rpc("purchase_create",{p_date:P.date||null,p_note:P.note.trim()||null,p_lines:out});b.disabled=false;
     if(error){m.textContent="تعذر الحفظ: "+error.message;return}
-    S.pinv=PI0();S.snT=0;busy(1);try{await load()}finally{busy(0)}render();toast("تمت إضافة فاتورة رقم "+(data&&data.id)+(data&&data.new_items?" · "+data.new_items+" صنف جديد":""))};
+    S.pinv=PI0();S.snT=0;busy(1);try{await load()}finally{busy(0)}render();const rl=(data&&data.released)||[];toast("تمت إضافة فاتورة رقم "+(data&&data.id)+(data&&data.new_items?" · "+data.new_items+" صنف جديد":"")+(rl.length?" · اتحوّل "+rl.length+" أوردر من «في انتظار التوفير» لـ«جديد» (رقم "+rl.map(x=>x.no).join("، ")+")":""))};
   pinvTags();bindHist();
 }
 function bindHist(){document.querySelectorAll("[data-pic]").forEach(b=>b.onclick=async()=>{const id=Number(b.dataset.pic),n=prompt("سبب إلغاء الفاتورة #"+id+" (اختياري). هيتشال من المخزون كل اللي اتضاف فيها:");if(n===null)return;
