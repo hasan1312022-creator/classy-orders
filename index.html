@@ -228,6 +228,7 @@ async function init(){
   const {data}=await sb.auth.getSession();
   if(!data.session)return new URLSearchParams(location.search).get("signup")?signupView():loginView();
   S.user=data.session.user;
+  try{localStorage.removeItem("sgwhy")}catch(e){}
   let {data:p}=await sb.from("profiles").select("name,role,app_status").eq("id",S.user.id).single();
   if(!p){/* جلسة قديمة: السيرفر مش شايف الحساب، فنجدد الجلسة ونجرب مرة تانية، ولو لسه فاضي نرجّع شاشة الدخول بدل صفحة فاضية */
     const r=await sgRefresh(true);if(r==="ok"){const q=await sb.from("profiles").select("name,role,app_status").eq("id",S.user.id).single();p=q.data}
@@ -239,9 +240,9 @@ async function init(){
   if(S.role&&S.role!=="admin"){const {data:sa}=await sb.rpc("site_any");S.siteAny=sa===true}
   await load();render();
 }
-function sgNote(){try{const j=JSON.parse(localStorage.getItem("sgwhy")||"null");if(!j||Date.now()-j.t>3*864e5)return "";
+function sgNote(){try{const j=JSON.parse(localStorage.getItem("sgwhy")||"null");if(!j||Date.now()-j.t>36e5)return "";
   const d=new Date(j.t).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"});
-  return `<div class="m" id="sgn" style="background:#FFF6E5;color:#8A3F0A;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:12px;line-height:1.7">خرجنا لوحدنا (${esc(d)}). السبب: ${esc(j.why)}${j.ev?" ["+esc(j.ev)+"]":""}${j.life?" · عمر التوكن: "+j.life+" ثانية":""}${j.left!=null?" · باقي منه: "+j.left+" ث":""}${j.away!=null?" · كانت مفتوحة بعيد "+j.away+" ث":""}</div>`}catch(e){return ""}}
+  return `<div class="m" id="sgn" style="background:#FFF6E5;color:#8A3F0A;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:12px;line-height:1.7;position:relative;padding-inline-end:34px"><button type="button" aria-label="إغلاق" onclick="try{localStorage.removeItem('sgwhy')}catch(e){}this.parentNode.remove()" style="position:absolute;inset-inline-end:6px;top:4px;border:0;background:none;color:#8A3F0A;font-size:18px;cursor:pointer;min-height:32px;min-width:32px">✕</button>خرجنا لوحدنا (${esc(d)}). السبب: ${esc(j.why)}${j.ev?" ["+esc(j.ev)+"]":""}${j.life?" · عمر التوكن: "+j.life+" ثانية":""}${j.left!=null?" · باقي منه: "+j.left+" ث":""}${j.away!=null?" · كانت مفتوحة بعيد "+j.away+" ث":""}</div>`}catch(e){return ""}}
 function loginView(){
   document.body.classList.remove("adm");
   A().className="";A().innerHTML=`<div class="card" style="max-width:360px;margin:40px auto">${BRAND}${sgNote()}<label>اسم المستخدم</label><input id="u" autocapitalize="none" autocomplete="username"><label>الباسورد</label><input id="p" type="password" autocomplete="current-password"><button class="btn" id="go" style="width:100%">دخول</button><button class="btn sec" id="su" style="width:100%">سجّلي كسيلر جديدة</button><div class="m" id="msg"></div></div>${FOOT}`;
