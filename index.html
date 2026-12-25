@@ -189,27 +189,31 @@ const lensRow=(ls,s)=>{const u=[],seen={};(ls||[]).forEach(l=>{if(l&&l.color&&!s
 
 
 /* حارس الجلسة: لو التطبيق اتساب مفتوح فترة الجلسة بتخلص والداتا بتختفي */
-const SG={hid:0,busy:false,out:false};
+const SG={hid:0,busy:false,out:false,err:"",life:0,left:null};
+function sgJwt(t){try{const j=JSON.parse(atob(String(t||"").split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));return {life:(j.exp||0)-(j.iat||0),left:(j.exp||0)-Math.floor(Date.now()/1000)}}catch(e){return null}}
 async function sgRefresh(force){
   try{
     const {data}=await sb.auth.getSession();const s=data&&data.session;
-    if(!s)return "gone";
+    if(!s){SG.err="مفيش جلسة محفوظة على الجهاز";return "gone"}
+    const J=sgJwt(s.access_token);if(J){SG.life=J.life;SG.left=J.left}
     if(force||((s.expires_at||0)*1000-Date.now())<180000){
       const {data:r,error}=await sb.auth.refreshSession();
-      if(error||!r||!r.session)return /fetch|network|failed|timeout/i.test((error&&error.message)||"")?"net":"gone";
+      if(error||!r||!r.session){SG.err="فشل تجديد الجلسة: "+((error&&error.message)||"بدون رد");return /fetch|network|failed|timeout/i.test((error&&error.message)||"")?"net":"gone"}
     }
     return "ok";
-  }catch(e){return "net"}
+  }catch(e){SG.err="خطأ: "+(e&&e.message||e);return "net"}
 }
-function sgOut(){if(SG.out)return;SG.out=true;try{toast("الجلسة انتهت، سجّلي دخول تاني")}catch(e){}
+function sgOut(why){if(SG.out)return;SG.out=true;
+  try{localStorage.setItem("sgwhy",JSON.stringify({t:Date.now(),why:SG.err||why||"غير معروف",ev:why||"",life:SG.life||null,left:SG.left,away:SG.hid?Math.round((Date.now()-SG.hid)/1000):null}))}catch(e){}
+  try{toast("الجلسة انتهت، سجّلي دخول تاني")}catch(e){}
   setTimeout(()=>{try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()},1200)}
 async function sgBack(){
   if(SG.busy||!S.user||SG.out)return;SG.busy=true;
   try{
     const away=Date.now()-SG.hid,r=await sgRefresh(false);
-    if(r==="gone")return sgOut();
+    if(r==="gone")return sgOut("عند الرجوع للصفحة");
     if(r==="ok"&&away>45000){const {data:me}=await sb.from("profiles").select("role").eq("id",S.user.id).maybeSingle();
-      if(!me){const r2=await sgRefresh(true);if(r2==="gone")return sgOut();if(r2==="ok"){const q=await sb.from("profiles").select("role").eq("id",S.user.id).maybeSingle();if(!q.data)return sgOut()}}}
+      if(!me){const r2=await sgRefresh(true);if(r2==="gone")return sgOut("الجلسة اترفضت بعد التجديد");if(r2==="ok"){const q=await sb.from("profiles").select("role").eq("id",S.user.id).maybeSingle();if(!q.data){SG.err="الجلسة اتجددت بس السيرفر لسه مش شايف الحساب (profiles رجعت فاضية)";return sgOut("حساب مش ظاهر")}}}}
     if(r==="ok"&&away>45000){
       const ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
       if(S.role==="seller"){await slLoad();if(!typing&&SL.tab!=="nw")slRender()}
@@ -219,7 +223,7 @@ async function sgBack(){
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden)SG.hid=Date.now();else sgBack()});
 window.addEventListener("online",()=>{if(!SG.hid)SG.hid=Date.now()-60000;sgBack()});
-sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"&&S.user&&!SG.out)setTimeout(sgOut,0)});
+sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"&&S.user&&!SG.out)setTimeout(()=>{SG.err=SG.err||"المكتبة سجّلت خروج لوحدها (غالبًا الـ refresh token اتلغى أو اتستخدم من جهاز/تاب تاني)";sgOut("حدث SIGNED_OUT")},0)});
 async function init(){
   const {data}=await sb.auth.getSession();
   if(!data.session)return new URLSearchParams(location.search).get("signup")?signupView():loginView();
@@ -227,16 +231,19 @@ async function init(){
   let {data:p}=await sb.from("profiles").select("name,role,app_status").eq("id",S.user.id).single();
   if(!p){/* جلسة قديمة: السيرفر مش شايف الحساب، فنجدد الجلسة ونجرب مرة تانية، ولو لسه فاضي نرجّع شاشة الدخول بدل صفحة فاضية */
     const r=await sgRefresh(true);if(r==="ok"){const q=await sb.from("profiles").select("name,role,app_status").eq("id",S.user.id).single();p=q.data}
-    if(!p){if(r!=="net")return sgOut();toast("مفيش اتصال، جرّبي تاني")}}
+    if(!p){if(r!=="net"){if(r==="ok")SG.err="السيرفر مش شايف الحساب رغم نجاح التجديد (profiles رجعت فاضية)";return sgOut("عند فتح التطبيق")}toast("مفيش اتصال، جرّبي تاني")}}
   S.role=p&&p.role;S.name=p&&p.name;S.app=p&&p.app_status;
   if(S.role&&S.role!=="admin"){const {data:pm}=await sb.rpc("my_perms");S.perms=Array.isArray(pm)?pm:[]}
   if(S.role==="seller")return sellerApp();
   if(S.role&&S.role!=="admin"){const {data:sa}=await sb.rpc("site_any");S.siteAny=sa===true}
   await load();render();
 }
+function sgNote(){try{const j=JSON.parse(localStorage.getItem("sgwhy")||"null");if(!j||Date.now()-j.t>3*864e5)return "";
+  const d=new Date(j.t).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"});
+  return `<div class="m" id="sgn" style="background:#FFF6E5;color:#8A3F0A;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:12px;line-height:1.7">خرجنا لوحدنا (${esc(d)}). السبب: ${esc(j.why)}${j.ev?" ["+esc(j.ev)+"]":""}${j.life?" · عمر التوكن: "+j.life+" ثانية":""}${j.left!=null?" · باقي منه: "+j.left+" ث":""}${j.away!=null?" · كانت مفتوحة بعيد "+j.away+" ث":""}</div>`}catch(e){return ""}}
 function loginView(){
   document.body.classList.remove("adm");
-  A().className="";A().innerHTML=`<div class="card" style="max-width:360px;margin:40px auto">${BRAND}<label>اسم المستخدم</label><input id="u" autocapitalize="none" autocomplete="username"><label>الباسورد</label><input id="p" type="password" autocomplete="current-password"><button class="btn" id="go" style="width:100%">دخول</button><button class="btn sec" id="su" style="width:100%">سجّلي كسيلر جديدة</button><div class="m" id="msg"></div></div>${FOOT}`;
+  A().className="";A().innerHTML=`<div class="card" style="max-width:360px;margin:40px auto">${BRAND}${sgNote()}<label>اسم المستخدم</label><input id="u" autocapitalize="none" autocomplete="username"><label>الباسورد</label><input id="p" type="password" autocomplete="current-password"><button class="btn" id="go" style="width:100%">دخول</button><button class="btn sec" id="su" style="width:100%">سجّلي كسيلر جديدة</button><div class="m" id="msg"></div></div>${FOOT}`;
   $("#su").onclick=signupView;
   const go=async()=>{const {error}=await sb.auth.signInWithPassword({email:$("#u").value.trim().toLowerCase()+DOMAIN,password:$("#p").value});if(error)$("#msg").textContent="تعذر الدخول: "+error.message;else init()};
   $("#go").onclick=go;$("#p").onkeydown=e=>{if(e.key==="Enter")go()};
@@ -2425,7 +2432,7 @@ async function slLoad(){
   SL.tr=tr&&!tr.error?tr.data:null;SL.tk={};((tk&&!tk.error&&tk.data)||[]).forEach(x=>SL.tk[x.id]=x.t);SL.cr={};((cr&&!cr.error&&cr.data)||[]).forEach(x=>SL.cr[x.phone]=x);SL.crOk=!!(cr&&!cr.error);SL.shop=sh&&!sh.error?sh.data:null;SL.shopOk=!!(sh&&!sh.error);
   SL.req=rq.data||{list:[]};SL.stl=stl.data||null;SL.fee=Number(fp&&fp.data)||0;
   if(c.error||w.error||o.error){SL.err=(c.error||w.error||o.error).message}else SL.err="";
-  if(SL.err&&/not allowed|jwt|permission denied|expired|401/i.test(SL.err)&&!SL._rt){SL._rt=1;try{const r=await sgRefresh(true);if(r==="gone"){sgOut();return}if(r==="ok")return await slLoad()}finally{SL._rt=0}}
+  if(SL.err&&/not allowed|jwt|permission denied|expired|401/i.test(SL.err)&&!SL._rt){SL._rt=1;try{const r=await sgRefresh(true);if(r==="gone"){sgOut("خطأ تحميل بيانات السيلر: "+SL.err);return}if(r==="ok")return await slLoad()}finally{SL._rt=0}}
   SL.t=Date.now();  SL.cat=c.data||{items:[],zones:[]};SL.info={};(SL.cat.info||[]).forEach(x=>SL.info[x.brand]=x);SL.wal=w.data||{ledger:[]};SL.ord=o.data||[];
   if(!SL.err){try{await slmLoad()}catch(e){}try{slNotifScan()}catch(e){}}
 }
@@ -2801,7 +2808,7 @@ function slRender(){
   const w=SL.wal||{},T=SL.tab;
   const nav=[["home","الرئيسية","home"],["cat","الكتالوج","cat"],["nw","أوردر جديد","nw"],["ord","أوردراتي","ord"],["wal","محفظتي","wal"]];
   let b="";
-  if(SL.err)b+=`<div class="c" style="color:#8A3F0A">تعذر تحميل البيانات: ${esc(SL.err)}<div style="margin-top:8px"><button class="pb o" onclick="logout()">سجّلي خروج ودخول تاني</button></div></div>`;
+  if(SL.err)b+=`<div class="c" style="color:#8A3F0A">تعذر تحميل البيانات: ${esc(SL.err)}${SG.err?`<div class="m" style="font-size:12px">${esc(SG.err)}${SG.life?" · عمر التوكن "+SG.life+" ث":""}</div>`:""}<div style="margin-top:8px"><button class="pb o" onclick="logout()">سجّلي خروج ودخول تاني</button></div></div>`;
   b+=T==="home"?slHome():T==="cat"?(SL.brand?slBrand():slCat()):T==="nw"?slNew():T==="ord"?slOrders():slWallet();
   A().className="";
   const anim=SL._lt!==T+"|"+(SL.brand||"")+"|"+(SL.ov||"");SL._lt=T+"|"+(SL.brand||"")+"|"+(SL.ov||"");const nOrd=(SL.ord||[]).filter(o=>["waiting"].includes(o.status)||o.seller_review==="pending").length,sideNav=nav.map(n=>`<button class="sb-n ${T===n[0]?"on":""}" data-sn="${n[0]}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n[2]]}</svg>${n[1]}${n[0]==="ord"&&nOrd?"<em>"+nOrd+"</em>":""}</button>`).join("");
