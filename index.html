@@ -167,7 +167,18 @@ const qa=x=>esc(x).replace(/"/g,"&quot;");
 const FOOT=`<div class="m" style="text-align:center;margin:26px 0 14px">تابعنا على: <a href="https://www.facebook.com/share/14oDhG6Tgrw/" target="_blank" rel="noopener" style="color:var(--pr)">فيسبوك</a> · <a href="https://www.instagram.com/classyeyesofficial" target="_blank" rel="noopener" style="color:var(--pr)">إنستجرام</a> · <a href="https://www.tiktok.com/@classy.eyes" target="_blank" rel="noopener" style="color:var(--pr)">تيك توك</a></div>`;
 const BRAND=`<div class="lkb"><img class="lkl" src="${LK_L}" alt="Kasbana Beauty"><img class="lkd" src="${LK_D}" alt="Kasbana Beauty"></div>`;
 const LD={n:0,until:0,t:0,nv:0},ldRef=()=>{const on=LD.n>0||Date.now()<LD.until;document.body.classList.toggle("ld",on);clearTimeout(LD.t);if(!on)return;LD.t=setTimeout(ldRef,LD.n>0?400:Math.max(30,LD.until-Date.now()+20))},
-  ldFetch=(...a)=>{LD.n++;ldRef();return fetch(...a).finally(()=>{LD.n=Math.max(0,LD.n-1);ldRef()})},
+  ldGo=async(input,init)=>{
+    let r;try{r=await fetch(input,init)}catch(e){LD.fail=(LD.fail||0)+1;throw e}
+    const u=typeof input==="string"?input:(input&&input.url)||"";
+    if(r.status===401&&!/\/auth\/v1\//.test(u)&&typeof S!=="undefined"&&S.user&&!SG.out){
+      /* التوكن خلص أو اتلغى: نجدد مرة واحدة ونعيد نفس الطلب بدل ما يرجع فاضي */
+      try{if(await sgRefresh(true)==="ok"){const {data}=await sb.auth.getSession(),t=data&&data.session&&data.session.access_token;
+        if(t){const h=new Headers((init&&init.headers)||(typeof input!=="string"&&input.headers)||undefined);h.set("Authorization","Bearer "+t);
+          r=await fetch(input,Object.assign({},init||{},{headers:h}))}}}catch(e){}
+    }
+    if(r.status===401||r.status>=500)LD.fail=(LD.fail||0)+1;
+    return r},
+  ldFetch=(...a)=>{LD.n++;ldRef();return ldGo(...a).finally(()=>{LD.n=Math.max(0,LD.n-1);ldRef()})},
   busy=on=>{LD.nv=Math.max(0,LD.nv+(on?1:-1));if(!on&&LD.nv>0)return;document.body.classList.toggle("lds",LD.nv>0);if(LD.nv>0){clearTimeout(LD.fs);LD.fs=setTimeout(()=>{LD.nv=0;document.body.classList.remove("lds")},25000)}};
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:ldFetch},auth:{storageKey:"kasbana-sys-auth"}});
 const busyNav=on=>{if(on){clearTimeout(LD.nt);LD.nt=setTimeout(()=>{LD.nvOn=1;LD.nv++;document.body.classList.add("lds")},1300)}else{clearTimeout(LD.nt);if(LD.nvOn){LD.nvOn=0;LD.nv=Math.max(0,LD.nv-1);if(!LD.nv)document.body.classList.remove("lds")}}};
@@ -191,7 +202,8 @@ const lensRow=(ls,s)=>{const u=[],seen={};(ls||[]).forEach(l=>{if(l&&l.color&&!s
 /* حارس الجلسة: لو التطبيق اتساب مفتوح فترة الجلسة بتخلص والداتا بتختفي */
 const SG={hid:0,busy:false,out:false,err:"",life:0,left:null};
 function sgJwt(t){try{const j=JSON.parse(atob(String(t||"").split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));return {life:(j.exp||0)-(j.iat||0),left:(j.exp||0)-Math.floor(Date.now()/1000)}}catch(e){return null}}
-async function sgRefresh(force){
+function sgRefresh(force){return SG.rp||(SG.rp=sgRefresh0(force).finally(()=>{SG.rp=null}))}
+async function sgRefresh0(force){
   try{
     const {data}=await sb.auth.getSession();const s=data&&data.session;
     if(!s){SG.err="مفيش جلسة محفوظة على الجهاز";return "gone"}
@@ -265,6 +277,18 @@ async function signUrls(list){
   (data||[]).forEach(x=>{if(x.signedUrl)S.urls[x.path]=x.signedUrl});
 }
 async function load(soft){
+  /* لو أي طلب فشل (توكن/سيرفر/نت): نجدد الدخول ونعيد المحاولة بهدوء، ومنفرّغش الشاشة أبدًا */
+  const snap=Object.assign({},S);let err=null,tries=0;
+  for(;tries<3;tries++){
+    const f0=LD.fail||0;err=null;
+    try{await load0(soft)}catch(e){err=e}
+    if(!((LD.fail||0)>f0||err))break;
+    Object.keys(snap).forEach(k=>{if(Array.isArray(snap[k])&&snap[k].length&&Array.isArray(S[k])&&!S[k].length)S[k]=snap[k]});
+    if(tries<2){try{await sgRefresh(true)}catch(e){}await new Promise(r=>setTimeout(r,1500*(tries+1)))}
+  }
+  if(tries>=3){LD.bad=(LD.bad||0)+1;if(LD.bad>=3&&Date.now()-(LD.wt||0)>120000){LD.wt=Date.now();try{toast("النت أو السيرفر بطيء، البيانات ظاهرة زي آخر مرة وهتتحدث لوحدها")}catch(e){}}}else LD.bad=0;
+  if(err&&tries>=3)throw err}
+async function load0(soft){
   let gp=null;if(!soft||!S.gT||Date.now()-S.gT>30000){S.gT=Date.now();gp=(async()=>{
     if(S.role==="admin"||S.role==="mod"){const {data}=await sb.from("orders").select("id,no,order_date,customer,phone,zone,status_at,total,waybill").eq("status","indelivery").lte("status_at",new Date(Date.now()-5*864e5).toISOString()).order("status_at");S.late=data||[]}
     {const {count}=await sb.from("orders").select("id",{count:"exact",head:true}).eq("status","new");S.newc=count||0}
@@ -1555,6 +1579,8 @@ function bind(){
     S.sperm=(S.sperm||[]).filter(x=>x.user_id!==u);S.sperm.push({user_id:u,perms});e.style.borderColor="var(--ok)"});
   on("[data-role]","change",async e=>{const {error}=await sb.from("profiles").update({role:e.value||null}).eq("id",e.dataset.role);if(error)alert("فشل حفظ الصلاحية")});
 }
+window.addEventListener("online",async()=>{if(!S.user||SG.out)return;try{await sgRefresh(true);if(S.role!=="seller"){await load(true);render()}}catch(e){}});
+setInterval(async()=>{if(!S.user||SG.out||document.hidden)return;try{const r=await sgRefresh(false);if(r==="gone")sgOut("التجديد التلقائي")}catch(e){}},60000);
 setInterval(()=>{const a=document.activeElement;if(S.user&&S.role!=="seller"&&(S.tab==="kan"||S.tab==="home"||S.tab==="list"||S.tab==="stock"||S.tab==="late"||S.tab==="smsg")&&!(S.pend&&S.pend.size)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))load().then(render)},30000);
 const SB_PUB=SUPABASE_URL+"/storage/v1/object/public/brand-images/";
 function brandSvg(b){let h=0;for(const ch of String(b))h=(h*31+ch.charCodeAt(0))%360;
