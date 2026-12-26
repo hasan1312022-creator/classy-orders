@@ -1204,9 +1204,13 @@ const supStale=d=>!d||(Date.now()-new Date(d))>3*864e5;
 function supAt(o){
   if(o.status!=="waiting"||!(S.supAv||[]).length)return"";
   const ls=(o.lines||[]).filter(l=>l.od&&l.sid);if(!ls.length)return"";
-  const rows=ls.map(l=>{const av=(S.supAv||[]).filter(x=>x.stock_id==l.sid),want=[l.pr,l.pl].filter(x=>x&&x!=="0");
+  const rows=ls.map(l=>{const av=(S.supAv||[]).filter(x=>x.stock_id==l.sid),want=[l.pr,l.pl].filter(x=>x&&x!=="0"),isPw=want.length>0;
     if(!av.length)return`<div>${esc(l.brand+" "+l.color)}: <span style="color:var(--er)">مفيش مورد معلّم إنه متوفر</span></div>`;
-    return`<div>${esc(l.brand+" "+l.color)}: `+av.map(x=>{const ok=!want.length?true:want.every(w=>x.powers.includes(Number(w).toFixed(2)));return`<b>${esc(x.supplier)}</b> ${want.length?(ok?"✅":"⚠️ المقاس مش متعلّم"):(x.plano||x.powers.length?"✅":"")} <span class="m">(${supAgo(x.updated)})</span>`}).join("، ")+`</div>`}).join("");
+    const E=av.map(x=>{const ok=!isPw?true:want.every(w=>x.powers.includes(Number(w).toFixed(2))),pr=isPw?x.price_power:x.price_plano;return{x,ok,pr:pr==null?null:Number(pr)}});
+    const pool=E.filter(e=>e.ok&&e.pr!=null),best=pool.length?pool.reduce((a,b)=>b.pr<a.pr?b:a):null;
+    const one=e=>`<b>${esc(e.x.supplier)}</b> ${isPw?(e.ok?"✅":"⚠️ المقاس مش متعلّم"):(e.x.plano||e.x.powers.length?"✅":"")} ${e.pr!=null?'<span>'+money(e.pr)+' ج.م</span>':'<span class="m">(من غير سعر)</span>'} <span class="m">(${supAgo(e.x.updated)})${supStale(e.x.updated)?" · قديم":""}</span>`;
+    const others=E.filter(e=>!best||e!==best).sort((a,b)=>(a.pr==null)-(b.pr==null)||a.pr-b.pr);
+    return`<div style="margin-top:4px">${esc(l.brand+" "+l.color)}${isPw?" (بنظر)":""}: `+(best?`<span style="background:#E3F4EA;color:#1E7B4A;border-radius:8px;padding:1px 8px">⭐ الأرخص: ${one(best)}</span>`:"")+(others.length?`<div class="m" style="margin-top:2px">${best?"باقي المكاتب: ":""}${others.map(one).join("، ")}</div>`:"")+`</div>`}).join("");
   return`<div class="note" style="font-size:13px">🏭 متوفر عند:${rows}</div>`}
 function supView(){
   if(S.supErr)return`<div class="card"><b>الموردين</b><p class="m">لسه مفيش بيانات: ${esc(S.supErr)}<br>اتأكدي إن SQL 38 اتشغّل.</p></div>`;

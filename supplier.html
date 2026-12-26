@@ -38,6 +38,7 @@ button{font:inherit;cursor:pointer}
 .bar>div{max-width:640px;margin:0 auto;display:flex;gap:8px}.bar .btn{margin:0}
 .msg{text-align:center;padding:40px 10px}
 .back{background:none;border:0;color:var(--pr);padding:4px 0;font-size:14px}
+.pr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}.pr label{font-size:12px;color:var(--mut)}.pr input{width:100%;margin-top:4px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px;direction:ltr;text-align:center}
 .top{display:flex;gap:8px;margin-bottom:10px}.top .btn{margin:0;padding:9px;font-size:13px}
 </style>
 </head>
@@ -62,8 +63,8 @@ function home(){
   A.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>brand(+b.dataset.b))}
 function brand(i){
   CUR=i;dirty=false;const b=D.brands[i];ST={};
-  b.colors.forEach(c=>ST[c.id]={available:c.available,plano:c.plano,powers:new Set(c.powers)});
-  A.innerHTML=`<button class="back" id="bk">→ رجوع</button><h1>${esc(b.brand)}</h1><p class="m">شغّل الزرار على اللون المتوفر، وبعدين علّم المقاسات المتوفرة.</p>
+  b.colors.forEach(c=>ST[c.id]={available:c.available,plano:c.plano,powers:new Set(c.powers),pp:c.price_plano==null?"":String(c.price_plano),pq:c.price_power==null?"":String(c.price_power)});
+  A.innerHTML=`<button class="back" id="bk">→ رجوع</button><h1>${esc(b.brand)}</h1><p class="m">شغّل الزرار على اللون المتوفر، اكتب سعر الجوز علينا، وبعدين علّم المقاسات المتوفرة.</p>
   <div class="top"><button class="btn sec" id="all">كل الألوان متوفرة</button><button class="btn sec" id="none">مفيش حاجة متوفرة</button></div>`+
   b.colors.map(c=>`<div class="col" data-c="${c.id}"><div class="h"><b>${esc(c.color)}</b><label class="sw"><input type="checkbox" data-av="${c.id}" ${c.available?"checked":""}><i></i></label></div><div class="pw" data-pw="${c.id}" ${c.available?"":"hidden"}></div></div>`).join("")+
   `<div class="bar"><div><button class="btn" id="sv">حفظ التحديث</button><button class="btn sec" id="same" style="flex:none;width:auto;padding:0 14px">مفيش تغيير</button></div></div>`;
@@ -75,14 +76,19 @@ function brand(i){
   document.getElementById("sv").onclick=save;document.getElementById("same").onclick=same}
 function draw(c){
   const s=ST[c.id],el=document.querySelector(`[data-pw="${c.id}"]`);
-  el.innerHTML=`<div class="t"><span>المقاسات المتوفرة</span><span><button data-pa="${c.id}">الكل</button> <button data-pn="${c.id}">مسح</button></span></div><div class="g">${c.range.map(p=>`<label><input type="checkbox" data-p="${c.id}|${p}" ${s.powers.has(p)?"checked":""}><span>${p}</span></label>`).join("")}</div><label class="pl"><input type="checkbox" data-pl="${c.id}" ${s.plano?"checked":""}> متوفر بلانو (بدون مقاس)</label>`;
+  el.innerHTML=`<div class="pr"><label>سعر الجوز علينا — بلانو (ج.م)<input type="number" inputmode="decimal" min="0" step="0.01" placeholder="مثلًا 150" data-pp="${c.id}" value="${esc(s.pp)}"></label><label>سعر الجوز علينا — بنظر (ج.م)<input type="number" inputmode="decimal" min="0" step="0.01" placeholder="مثلًا 200" data-pq="${c.id}" value="${esc(s.pq)}"></label></div><div class="t"><span>المقاسات المتوفرة</span><span><button data-pa="${c.id}">الكل</button> <button data-pn="${c.id}">مسح</button></span></div><div class="g">${c.range.map(p=>`<label><input type="checkbox" data-p="${c.id}|${p}" ${s.powers.has(p)?"checked":""}><span>${p}</span></label>`).join("")}</div><label class="pl"><input type="checkbox" data-pl="${c.id}" ${s.plano?"checked":""}> متوفر بلانو (بدون مقاس)</label>`;
+  el.querySelector("[data-pp]").oninput=e=>{s.pp=e.target.value;dirty=true};
+  el.querySelector("[data-pq]").oninput=e=>{s.pq=e.target.value;dirty=true};
   el.querySelectorAll("[data-p]").forEach(x=>x.onchange=()=>{const [id,p]=x.dataset.p.split("|");x.checked?ST[id].powers.add(p):ST[id].powers.delete(p);dirty=true});
   el.querySelector("[data-pl]").onchange=e=>{s.plano=e.target.checked;dirty=true};
   el.querySelector("[data-pa]").onclick=()=>{c.range.forEach(p=>s.powers.add(p));dirty=true;draw(c)};
   el.querySelector("[data-pn]").onclick=()=>{s.powers.clear();dirty=true;draw(c)}}
 async function save(){
   const b=D.brands[CUR],btn=document.getElementById("sv");btn.disabled=true;btn.textContent="جاري الحفظ…";
-  const items=b.colors.map(c=>{const s=ST[c.id];return{id:c.id,available:s.available,plano:s.available&&s.plano,powers:s.available?[...s.powers]:[]}});
+  const items=b.colors.map(c=>{const s=ST[c.id];return{id:c.id,available:s.available,plano:s.available&&s.plano,powers:s.available?[...s.powers]:[],price_plano:s.available?s.pp:"",price_power:s.available?s.pq:""}});
+  const bad=b.colors.filter(c=>{const s=ST[c.id];return s.available&&(Number(s.pp)<0||Number(s.pq)<0)});if(bad.length){btn.disabled=false;btn.textContent="حفظ التحديث";return alert("فيه سعر غلط، اكتب أرقام بس")}
+  const nop=b.colors.filter(c=>{const s=ST[c.id];return s.available&&s.pp===""&&s.pq===""}).length;
+  if(nop&&!confirm("فيه "+nop+" لون متوفر من غير سعر. تحفظ برضه؟")){btn.disabled=false;btn.textContent="حفظ التحديث";return}
   const {error}=await sb.rpc("sup_save_many",{p_token:T,p_brand:b.brand,p_items:items});
   if(error){btn.disabled=false;btn.textContent="حفظ التحديث";alert("ماتحفظش، جرّب تاني");return}
   done("اتحفظ التحديث ✅","شكرًا ليك.")}
