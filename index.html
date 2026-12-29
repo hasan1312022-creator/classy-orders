@@ -3338,12 +3338,13 @@ async function loadPrices(){
   sc.forEach(x=>P.cost[x.stock_id]={c:x.cost,p:x.power_cost});acc.forEach(x=>P.accCost[x.acc_id]=x.cost);sp.forEach(x=>P.sp[x.brand]=x);
   ((pf&&pf.data)||[]).forEach(x=>P.sellers[x.id]=x.name);((vr&&vr.data)||[]).forEach(x=>P.accProd[x.acc_id]=x.product_id);S.pr=P}
 const ppN=v=>v==null||v===""?null:Number(v);
+const PPAL={"siri eyes":"سيري ايز","solitaire":"سولوتير"};const ppB=b=>{const k=String(b||"").trim();return PPAL[k.toLowerCase()]||k};
 function ppModel(){
   const P=S.pr,n=ppN,out={lens:[],acc:[]},bset=new Set();
-  P.stock.forEach(x=>bset.add(x.brand));Object.keys(P.sp).forEach(b=>{if(!String(b).startsWith("acc:"))bset.add(b)});P.prods.filter(p=>p.category==="lenses"&&p.active).forEach(p=>bset.add(p.brand));
+  P.stock.forEach(x=>bset.add(x.brand));Object.keys(P.sp).forEach(b=>{if(!String(b).startsWith("acc:"))bset.add(b)});P.prods.filter(p=>p.category==="lenses"&&p.active).forEach(p=>bset.add(ppB(p.brand)));
   [...bset].filter(Boolean).sort((a,b)=>String(a).localeCompare(String(b),"ar")).forEach(b=>{
     const ids=P.stock.filter(x=>x.brand===b).map(x=>x.id),uni=f=>{const a=ids.map(id=>n((P.cost[id]||{})[f]));const v=a.filter(x=>x!=null);if(!v.length)return {v:null,mixed:false};const u=[...new Set(v)];return u.length===1&&v.length===a.length?{v:u[0],mixed:false}:{v:null,mixed:true}};
-    out.lens.push({b,ids,c:uni("c"),p:uni("p"),sp:P.sp[b]||{},prods:P.prods.filter(p=>p.category==="lenses"&&p.brand===b),cust:P.sbp.filter(x=>x.brand===b)})});
+    out.lens.push({b,ids,c:uni("c"),p:uni("p"),sp:P.sp[b]||{},prods:P.prods.filter(p=>p.category==="lenses"&&ppB(p.brand)===b),cust:P.sbp.filter(x=>x.brand===b)})});
   const KN={solution:"محاليل",box:"ماجيك بوكس",case:"حافظات"};
   P.accs.forEach(a=>{const pid=P.accProd[a.id],prod=P.prods.find(p=>p.id===pid);out.acc.push({a,kind:a.kind,cost:n(P.accCost[a.id]),sell:n((P.sp["acc:"+a.id]||{}).price),prod,cust:P.sbp.filter(x=>x.brand==="acc:"+a.id)})});
   out.KN=KN;return out}
