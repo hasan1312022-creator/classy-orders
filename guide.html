@@ -96,8 +96,8 @@ var ORDER=["start", "levels", "catalog", "order", "special", "tracking", "action
 function norm(s){var a=s.slice(0,7);while(a.length<7)a.push(null);return a}
 function fadeSwap(code,scrollSel){return (async function(){$('fade').style.opacity=1;await wait(380);if(code)ev(code);await wait(450);if(scrollSel){scrollTo_(scrollSel);await wait(900)}$('fade').style.opacity=0;await wait(420)})()}
 async function card(o,s){sub(s);cap();ring(null);$('tc').innerHTML='<img src="'+LOGO+'"><div class="n">'+o.k+'</div><div class="i">'+o.ic+'</div><b>'+o.t+'</b><span>'+(o.d||'')+'</span>';$('tc').classList.add('on');await Promise.all([say(s),wait(est(s)+400)]);$('tc').classList.remove('on');sub();await wait(700)}
-function done_(){try{return JSON.parse(localStorage.getItem('gd-done')||'[]')}catch(e){return[]}}
-function markDone(k){try{var d=done_();if(d.indexOf(k)<0){d.push(k);localStorage.setItem('gd-done',JSON.stringify(d))}}catch(e){}}
+function done_(){try{var d=JSON.parse(localStorage.getItem('gd-done2')||'[]');return Array.isArray(d)?d:[]}catch(e){return[]}}
+function markDone(k){try{var d=done_();if(d.indexOf(k)<0){d.push(k);localStorage.setItem('gd-done2',JSON.stringify(d))}}catch(e){}}
 async function play(key,series){var me=++runId,t=T[key];if(!t)return;var n=t.steps.length,ix=ORDER.indexOf(key)+1;$('tt').textContent=t.short;$('pb').style.width='0%';
  try{speechSynthesis.cancel()}catch(e){}
  await fadeSwap("try{tourEnd()}catch(e){};S.perms=['seller_free','seller_replace','seller_edit','seller_cancel'];"+(t.setup||"SL.tab='home';SL.ov=null;SL.brand=null;SL.cart={};SL.kind='normal';SL.f={};slRender();window.scrollTo(0,0)"));
