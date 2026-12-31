@@ -1,0 +1,107 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>شرح السيستم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#071226;font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0 0 64px 0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#stage{width:720px;height:1280px;flex:none;position:relative;transform-origin:center center;background:radial-gradient(120% 80% at 50% 0,#1d3a6b 0,#0b1a33 62%);overflow:hidden;border-radius:0}
+.hd{position:absolute;top:0;left:0;right:0;height:108px;display:flex;align-items:center;gap:16px;padding:0 44px;color:#fff}
+.hd img{width:52px;height:52px;border-radius:14px;background:#fff;padding:4px}.hd b{font-size:30px;font-weight:700}.hd small{display:block;font-size:19px;opacity:.7;margin-top:2px;font-weight:400}
+.ph{position:absolute;left:45px;top:112px;width:630px;height:980px;border-radius:46px;border:10px solid #050d1c;box-shadow:0 20px 60px #000a;overflow:hidden;background:#fff}
+.ph iframe{position:absolute;left:0;top:0;width:360px;height:560px;border:0;transform:scale(1.75);transform-origin:0 0;background:#fff}
+#ov{position:absolute;left:55px;top:122px;width:610px;height:960px;overflow:hidden;border-radius:36px;pointer-events:none}
+#ring{position:absolute;border:5px solid #F59E0B;border-radius:18px;opacity:0;transition:left .7s cubic-bezier(.4,0,.2,1),top .7s cubic-bezier(.4,0,.2,1),width .7s,height .7s,opacity .4s;animation:pl 1.4s infinite}
+@keyframes pl{0%,100%{box-shadow:0 0 0 6px #f59e0b44}50%{box-shadow:0 0 0 16px #f59e0b00}}
+#cur{position:absolute;width:44px;height:44px;margin:-8px 0 0 -8px;transition:left 1s cubic-bezier(.45,.05,.2,1),top 1s cubic-bezier(.45,.05,.2,1),transform .15s;z-index:5;filter:drop-shadow(0 4px 6px #0007);left:300px;top:700px}
+#cur svg{width:44px;height:44px}
+#rp{position:absolute;width:20px;height:20px;border-radius:50%;border:5px solid #F59E0B;margin:-10px 0 0 -10px;opacity:0}
+#rp.go{animation:rp .7s ease-out}@keyframes rp{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(4.2)}}
+.cap{position:absolute;left:30px;right:30px;top:1112px;height:150px;border-radius:28px;background:#fff;color:#12284A;padding:14px 28px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 10px 30px #0006;opacity:0;transition:opacity .45s,transform .45s;transform:translateY(14px)}
+.cap.on{opacity:1;transform:none}.cap .k{font-size:18px;color:#d97706;font-weight:600;margin-bottom:3px}.cap b{font-size:30px;line-height:1.3;font-weight:700}.cap p{margin:4px 0 0;font-size:22px;line-height:1.45;color:#3b4f73;font-weight:400}
+#fade{position:absolute;left:55px;top:122px;width:610px;height:960px;border-radius:36px;background:#0b1a33;opacity:0;transition:opacity .4s;pointer-events:none}
+#tc{position:absolute;inset:0;background:linear-gradient(165deg,#12284A,#2F66A3 120%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px;opacity:0;transition:opacity .7s;pointer-events:none;z-index:9}
+#tc.on{opacity:1}#tc .n{font-size:24px;background:#ffffff22;padding:6px 22px;border-radius:99px;margin-bottom:28px}#tc .i{font-size:120px;margin-bottom:10px}#tc b{font-size:54px;line-height:1.35;margin-bottom:22px;font-weight:700}#tc span{font-size:30px;line-height:1.8;opacity:.92}#tc img{width:90px;height:90px;border-radius:22px;background:#fff;padding:6px;margin-bottom:30px}
+#bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#050d1c;display:flex;align-items:center;gap:8px;padding:0 12px env(safe-area-inset-bottom,0);color:#fff;font-family:inherit}
+#bar button{background:#ffffff1c;color:#fff;border:0;border-radius:12px;height:42px;min-width:46px;padding:0 12px;font:600 15px inherit;font-family:inherit}
+#prog{flex:1;height:6px;background:#ffffff26;border-radius:9px;overflow:hidden}#pb{height:100%;width:0;background:#F59E0B;transition:width .5s}
+#start{position:fixed;inset:0;z-index:50;background:#071226ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;text-align:center;padding:30px}
+#start button{background:#F59E0B;color:#12284A;border:0;border-radius:99px;font:700 22px inherit;font-family:inherit;padding:16px 44px}
+#start p{margin:0;opacity:.8;font-size:16px;line-height:1.8}
+</style></head><body>
+<div id="wrap"><div id="stage">
+<div class="hd"><img id="lg" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQwIiBoZWlnaHQ9IjI0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJnZyIgY3g9Ii40IiBjeT0iLjM1IiByPSIuOCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZFMjlBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTlBMjFCIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIzMCIgZmlsbD0iIzRBMTk0MiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDksMjQpIHNjYWxlKC41MSkiPjxwYXRoIGQ9Ik0yMCA3MFExMDAgOCAxODAgNzBRMTAwIDEzMiAyMCA3MFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iNzAiIHI9IjMxIiBmaWxsPSIjRjJCOTRCIi8+PHBhdGggZD0iTTEwMCA1NFExMDIgNjggMTE2IDcwUTEwMiA3MiAxMDAgODZROTggNzIgODQgNzBROTggNjggMTAwIDU0WiIgZmlsbD0iIzRBMTk0MiIvPjxnIHN0cm9rZT0iI0ZGN0JBMyIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxsaW5lIHgxPSIxMzIiIHkxPSI0NSIgeDI9IjEzOSIgeTI9IjMwIi8+PGxpbmUgeDE9IjE0OCIgeTE9IjUxIiB4Mj0iMTU5IiB5Mj0iMzgiLz48bGluZSB4MT0iMTY0IiB5MT0iNTkiIHgyPSIxNzYiIHkyPSI0OSIvPjwvZz48L2c+PC9zdmc+"><div><b>مركز الشرح</b><small id="tt"></small></div></div>
+<div class="ph"><iframe id="app" src="guide-app.html"></iframe></div>
+<div id="ov"><div id="ring"></div><div id="rp"></div><div id="cur"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.8L10.5 19z" fill="#fff" stroke="#12284A" stroke-width="1.6" stroke-linejoin="round"/></svg></div></div>
+<div id="fade"></div>
+<div class="cap" id="cap"><div class="k" id="ck"></div><b id="cb"></b><p id="cp"></p></div>
+<div id="tc"></div>
+</div></div>
+<div id="bar"><button id="bp">⏸</button><div id="prog"><div id="pb"></div></div><button id="bs">سرعة 1×</button><button id="bm">🔊</button></div>
+<div id="start"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQwIiBoZWlnaHQ9IjI0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJnZyIgY3g9Ii40IiBjeT0iLjM1IiByPSIuOCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZFMjlBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTlBMjFCIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIzMCIgZmlsbD0iIzRBMTk0MiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDksMjQpIHNjYWxlKC41MSkiPjxwYXRoIGQ9Ik0yMCA3MFExMDAgOCAxODAgNzBRMTAwIDEzMiAyMCA3MFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iNzAiIHI9IjMxIiBmaWxsPSIjRjJCOTRCIi8+PHBhdGggZD0iTTEwMCA1NFExMDIgNjggMTE2IDcwUTEwMiA3MiAxMDAgODZROTggNzIgODQgNzBROTggNjggMTAwIDU0WiIgZmlsbD0iIzRBMTk0MiIvPjxnIHN0cm9rZT0iI0ZGN0JBMyIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxsaW5lIHgxPSIxMzIiIHkxPSI0NSIgeDI9IjEzOSIgeTI9IjMwIi8+PGxpbmUgeDE9IjE0OCIgeTE9IjUxIiB4Mj0iMTU5IiB5Mj0iMzgiLz48bGluZSB4MT0iMTY0IiB5MT0iNTkiIHgyPSIxNzYiIHkyPSI0OSIvPjwvZz48L2c+PC9zdmc+" style="width:84px;height:84px;border-radius:20px;background:#fff;padding:6px"><h2 style="margin:0;font-size:30px">شرح عمل أوردر</h2><p>فيديو تفاعلي بيشرح السيستم خطوة بخطوة.<br>لو سمّاعة موبايلك شغالة هتسمعي الشرح بصوت عربي.</p><button id="go">▶ ابدئي</button></div>
+<script>
+var $=function(i){return document.getElementById(i)},K=1.75,FR=$('app'),speed=1,paused=false,muted=false,runId=0;
+function fit(){var h=innerHeight-64,s=Math.min(innerWidth/720,h/1280);$('stage').style.transform='scale('+s+')'}
+addEventListener('resize',fit);fit();
+var qs=new URLSearchParams(location.search);if(qs.get('speed'))speed=+qs.get('speed');
+function W(ms){return new Promise(function(r){var left=ms;(function t(){if(runId<0)return r();if(paused){setTimeout(t,120);return}var st=Math.min(left,60);left-=st/speed*speed;setTimeout(function(){left-=st*0;if(left<=0)r();else{left-=0;t()}},st/speed);left-=0})()})}
+// simple wait: ms scaled by speed, pause aware
+function wait(ms){return new Promise(function(res){var rem=ms/speed,last=Date.now();(function tick(){if(paused){last=Date.now();return setTimeout(tick,120)}var n=Date.now();rem-=n-last;last=n;if(rem<=0)res();else setTimeout(tick,Math.min(rem,80))})()})}
+var fw=function(){return FR.contentWindow};
+function ev(code){return fw().eval(code)}
+function find(sel){var w=fw();return sel.indexOf('js:')===0?w.eval(sel.slice(3)):w.document.querySelector(sel)}
+function rect(sel){var e=find(sel);if(!e)return null;var r=e.getBoundingClientRect();return[r.x,r.y,r.width,r.height]}
+function scrollTo_(sel){var e=find(sel);if(e)e.scrollIntoView({behavior:'smooth',block:'center'})}
+function target(sel){var r=rect(sel);if(!r)return null;var vh=fw().innerHeight;if(r[1]<70||r[1]+r[3]>vh-70){scrollTo_(sel);return wait(1000).then(function(){return rect(sel)})}return Promise.resolve(r)}
+function ring(r){var e=$('ring');if(!r){e.style.opacity=0;return}var p=8;e.style.left=r[0]*K-p+'px';e.style.top=r[1]*K-p+'px';e.style.width=r[2]*K+p*2+'px';e.style.height=r[3]*K+p*2+'px';e.style.opacity=1}
+function cur(x,y,ms){var c=$('cur'),s=ms/1000/Math.max(speed,.5);c.style.transitionDuration=s+'s,'+s+'s,.15s';c.style.left=x*K+'px';c.style.top=y*K+'px'}
+function tap(x,y){var e=$('rp');e.style.left=x*K+'px';e.style.top=y*K+'px';e.classList.remove('go');void e.offsetWidth;e.classList.add('go');var c=$('cur');c.style.transform='scale(.8)';setTimeout(function(){c.style.transform='none'},170)}
+function cap(k,t,d){var c=$('cap');if(!t){c.classList.remove('on');return}$('ck').textContent=k||'';$('cb').textContent=t;$('cp').textContent=d||'';c.classList.add('on')}
+async function moveTo(r,ms,dx,dy){var x=r[0]+r[2]*(dx==null?.55:dx),y=r[1]+r[3]*(dy==null?.55:dy);cur(x,y,ms||900);await wait((ms||900)+80);return[x,y]}
+async function doClick(sel,times,rm){var r=await target(sel);if(!r){console.log('missing',sel);return}ring(r);var p=await moveTo(r);for(var i=0;i<(times||1);i++){tap(p[0],p[1]);await wait(260);find(sel).click();await wait(650)}}
+async function doType(sel,text){var r=await target(sel);if(!r)return;ring(r);var p=await moveTo(r,800,.3,.5);tap(p[0],p[1]);var e=find(sel);e.focus();e.value='';await wait(300);for(var i=0;i<text.length;i++){e.value+=text[i];e.dispatchEvent(new (fw().Event)('input',{bubbles:true}));await wait(110)}e.dispatchEvent(new (fw().Event)('change',{bubbles:true}));await wait(400)}
+// voice
+var voice=null;function pick(){var v=speechSynthesis.getVoices();voice=v.find(function(x){return /ar-EG/i.test(x.lang)})||v.find(function(x){return /^ar/i.test(x.lang)})||null}
+try{speechSynthesis.onvoiceschanged=pick;pick()}catch(e){}
+function say(t){return new Promise(function(res){if(muted||!window.speechSynthesis)return res();try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';if(voice)u.voice=voice;u.rate=.92*Math.min(speed,1.4);var done=false,f=function(){if(!done){done=true;res()}};u.onend=f;u.onerror=f;setTimeout(f,25000);speechSynthesis.speak(u)}catch(e){res()}})}
+function est(t){return Math.max(3500,t.length*68+1200)}
+var T={};
+T.order={short:'عمل أوردر',n:'شرح 4 من 12',ic:'🛒',title:'تسجيل أوردر خطوة بخطوة',sub:'من اختيار اللون لحد إرسال الأوردر للإدارة.',
+ intro:'من اختيار اللون لحد إرسال الأوردر للإدارة. ده أهم شرح في السيستم.',
+ outro:'كده تقدري تسجلي أوردر لوحدك. لو الأوردر مش عادي، شوفي الشرح اللي بعده.',
+ setup:"try{tourEnd()}catch(e){};S.perms=['seller_free','seller_replace','seller_edit','seller_cancel'];SL.tab='home';SL.ov=null;SL.brand=null;SL.cart={};SL.kind='normal';SL.f={};slRender();window.scrollTo(0,0)",
+ steps:[
+ ['افتحي الكتالوج','من الشريط اللي تحت دوسي على «الكتالوج».','أول خطوة. من الشريط اللي تحت دوسي على الكتالوج.','js:[...document.querySelectorAll(".bn [data-sn],.bn *")].find(e=>e.textContent.trim()=="الكتالوج"&&e.children.length<3)','click'],
+ ['اختاري البراند','دوسي على البراند اللي العميلة عايزاه.','دوسي على البراند اللي العميلة عايزاه.','js:[...document.querySelectorAll("[data-br]")].find(e=>e.textContent.includes("سيري"))','click'],
+ ['اللون والعدد','دوسي + قدام كل لون. العدد بالأزواج.','دوسي علامة زائد قدام كل لون عشان تزودي العدد. العدد بالأزواج.','[data-pl="1"]','click',0,['[data-pl="2"]',2]],
+ ['كمّلي الأوردر','دوسي على الشريط الكحلي اللي تحت.','لما تخلصي اختيار، دوسي على الشريط الكحلي اللي تحت.','.pb.stk','click'],
+ ['ملخص الأوردر','هنا بتشوفي الأصناف اللي اخترتيها.','هنا بتشوفي الأصناف اللي اخترتيها. وتقدري تمسحي صنف أو تضيفي لون تاني.','.sl-b .c','look'],
+ ['سعر البيع','اكتبي السعر من غير الشحن.','اكتبي سعر البيع للعميلة، من غير الشحن. ولازم يبقى على الأقل الحد الأدنى المكتوب تحته.','#sf_price','type','450'],
+ ['ربحك المتوقع','بيتحسب لوحده قبل ما تبعتي.','وبمجرد ما تكتبي السعر، السيستم بيحسب ربحك لوحده. لو لونه بقى برتقالي، يبقى السعر أقل من المسموح.','#slprofit','look'],
+ ['بيانات العميلة','الاسم والتليفون والعنوان.','اكتبي اسم العميلة ورقم تليفونها، واختاري المحافظة عشان الشحن يتحسب.','#sf_customer','type','سارة محمد',['#sf_phone','01012345678']],
+ ['إرسال','دوسي إرسال والأوردر يروح للإدارة.','وأخيرًا دوسي إرسال. الأوردر بيروح للإدارة، وتقدري تعدليه أو تلغيه من أوردراتي لحد ما يتشحن.','#slsend','look']
+ ]};
+async function card(o,s){cap();ring(null);$('tc').innerHTML='<img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQwIiBoZWlnaHQ9IjI0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJnZyIgY3g9Ii40IiBjeT0iLjM1IiByPSIuOCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZFMjlBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTlBMjFCIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIzMCIgZmlsbD0iIzRBMTk0MiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDksMjQpIHNjYWxlKC41MSkiPjxwYXRoIGQ9Ik0yMCA3MFExMDAgOCAxODAgNzBRMTAwIDEzMiAyMCA3MFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iNzAiIHI9IjMxIiBmaWxsPSIjRjJCOTRCIi8+PHBhdGggZD0iTTEwMCA1NFExMDIgNjggMTE2IDcwUTEwMiA3MiAxMDAgODZROTggNzIgODQgNzBROTggNjggMTAwIDU0WiIgZmlsbD0iIzRBMTk0MiIvPjxnIHN0cm9rZT0iI0ZGN0JBMyIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxsaW5lIHgxPSIxMzIiIHkxPSI0NSIgeDI9IjEzOSIgeTI9IjMwIi8+PGxpbmUgeDE9IjE0OCIgeTE9IjUxIiB4Mj0iMTU5IiB5Mj0iMzgiLz48bGluZSB4MT0iMTY0IiB5MT0iNTkiIHgyPSIxNzYiIHkyPSI0OSIvPjwvZz48L2c+PC9zdmc+"><div class="n">'+o.k+'</div><div class="i">'+o.ic+'</div><b>'+o.t+'</b><span>'+o.d+'</span>';$('tc').classList.add('on');await Promise.all([say(s),wait(est(s)+500)]);$('tc').classList.remove('on');await wait(800)}
+async function play(key){var me=++runId,t=T[key],n=t.steps.length;$('tt').textContent=t.short;
+ $('pb').style.width='0%';
+ $('fade').style.opacity=1;await wait(450);ev(t.setup);await wait(500);$('fade').style.opacity=0;
+ await card({k:t.n,ic:t.ic,t:t.title,d:t.sub},t.intro);
+ for(var i=0;i<n;i++){if(runId!==me)return;var s=t.steps[i];
+  $('pb').style.width=((i)/n*100)+'%';
+  cap('الخطوة '+(i+1)+' من '+n,s[0],s[1]);
+  var sp=say(s[2]);var act=(async function(){
+   if(s[4]=='click')await doClick(s[3]);
+   else if(s[4]=='type'){await doType(s[3],s[5]);}
+   else{var r=await target(s[3]);if(r){ring(r);var p=await moveTo(r)}}
+   var ex=s[6]||s[5];if(s[6]&&s[4]=='click')await doClick(s[6][0],s[6][1]);
+   if(s[4]=='type'&&s[6])await doType(s[6][0],s[6][1])})();
+  await Promise.all([sp,act,wait(est(s[2]))]);await wait(500)}
+ $('pb').style.width='100%';cap();ring(null);
+ await card({k:'خلصنا ✅',ic:'🎉',t:'كده تقدري تسجلي أوردر لوحدك',d:'لو الأوردر مش عادي، شوفي الشرح اللي بعده.'},t.outro);
+ window.__done=1}
+$('bp').onclick=function(){paused=!paused;$('bp').textContent=paused?'▶':'⏸';try{paused?speechSynthesis.pause():speechSynthesis.resume()}catch(e){}};
+$('bs').onclick=function(){speed=speed==1?1.25:speed==1.25?1.5:1;$('bs').textContent='سرعة '+speed+'×'};
+$('bm').onclick=function(){muted=!muted;$('bm').textContent=muted?'🔇':'🔊';if(muted)try{speechSynthesis.cancel()}catch(e){}};
+function begin(){$('start').style.display='none';play(qs.get('t')||'order')}
+$('go').onclick=begin;
+if(qs.get('auto'))FR.addEventListener('load',function(){setTimeout(begin,1500)});
+</script></body></html>
