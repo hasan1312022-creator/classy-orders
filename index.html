@@ -733,19 +733,19 @@ function waSend(id,k){
 const canSt=()=>S.role==="admin"||(S.role==="ship"&&PM("orders_edit"))||modSt();
 function bpPanel(){
   if(!S.bpo)return `<div class="row" style="margin-bottom:8px"><button class="btn sec" data-bpo style="margin:0">🖨️ طباعة بلايص مجمّعة (A4)</button></div>`;
-  const st=S.bps||"new",n=S.bpn||8;
-  return `<div class="card"><div class="row2"><b>🖨️ طباعة بلايص مجمّعة</b><button class="btn sec" data-bpo style="margin:0;min-width:0">✖</button></div><div class="row"><div><label>الأوردرات اللي حالتها</label><select id="bps">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${st===k?"selected":""}>${v}</option>`).join("")}</select></div><div><label>عدد البلايص في الصفحة (A4)</label><select id="bpn">${[1,2,3,4,6,8,10,12].map(x=>`<option value="${x}" ${n===x?"selected":""}>${x===1?"1 بوليصة (ورقة 14×10 سم)":x===2?"2 بوليصة (نص A4 لكل واحدة)":x===3?"3 بلايص في الصفحة (تلت A4)":x===4?"4 بلايص (ربع A4 لكل واحدة)":x+" بوليصة"}</option>`).join("")}</select></div></div>${canSt()?`<label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:10px"><input type="checkbox" id="bpc" style="width:auto" ${S.bpc?"checked":""}>بعد الطباعة حوّل الأوردرات دي لـ "جاري التجهيز"</label>`:""}<button class="btn" id="bpgo">🖨️ اطبع</button><div class="m" id="bpm"></div></div>`;
+  const st=S.bps||"new",n=S.bpn||8,sl=S.bpl||"",sn=Object.entries(S.snames||{}).filter(x=>x[1]).sort((a,b)=>String(a[1]).localeCompare(String(b[1]),"ar"));
+  return `<div class="card"><div class="row2"><b>🖨️ طباعة بلايص مجمّعة</b><button class="btn sec" data-bpo style="margin:0;min-width:0">✖</button></div><div class="row"><div><label>الأوردرات اللي حالتها</label><select id="bps">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${st===k?"selected":""}>${v}</option>`).join("")}</select></div><div><label>عدد البلايص في الصفحة (A4)</label><select id="bpn">${[1,2,3,4,6,8,10,12].map(x=>`<option value="${x}" ${n===x?"selected":""}>${x===1?"1 بوليصة (ورقة 14×10 سم)":x===2?"2 بوليصة (نص A4 لكل واحدة)":x===3?"3 بلايص في الصفحة (تلت A4)":x===4?"4 بلايص (ربع A4 لكل واحدة)":x+" بوليصة"}</option>`).join("")}</select></div></div><div class="row"><div><label>السيلر</label><select id="bpl"><option value="">كل السيلرات (والأوردرات العادية)</option><option value="none" ${sl==="none"?"selected":""}>أوردرات الإدارة/الموقع (من غير سيلر)</option>${sn.map(([id,nm])=>`<option value="${qa(id)}" ${sl===id?"selected":""}>${esc(nm)}</option>`).join("")}</select></div></div>${canSt()?`<label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:10px"><input type="checkbox" id="bpc" style="width:auto" ${S.bpc?"checked":""}>بعد الطباعة حوّل الأوردرات دي لـ "جاري التجهيز"</label>`:""}<button class="btn" id="bpgo">🖨️ اطبع</button><div class="m" id="bpm"></div></div>`;
 }
 async function bpRun(){
-  const m=$("#bpm"),st=$("#bps").value,per=Number($("#bpn").value),chg=!!($("#bpc")&&$("#bpc").checked);S.bps=st;S.bpn=per;S.bpc=chg;
+  const m=$("#bpm"),st=$("#bps").value,per=Number($("#bpn").value),chg=!!($("#bpc")&&$("#bpc").checked),sl=($("#bpl")||{}).value||"",sln=sl==="none"?"أوردرات الإدارة/الموقع":sl?((S.snames||{})[sl]||"السيلر دي"):"";S.bps=st;S.bpn=per;S.bpc=chg;S.bpl=sl;
   m.textContent="بجيب الأوردرات...";
-  let l;try{l=await fetchAll("orders",q=>q.eq("status",st).order("order_date").order("no"))}catch(e){m.textContent="تعذر جلب الأوردرات";return}
-  if(!l.length){m.textContent="مفيش أوردرات بالحالة دي.";return}
+  let l;try{l=await fetchAll("orders",q=>{q=q.eq("status",st);if(sl==="none")q=q.is("seller_id",null);else if(sl)q=q.eq("seller_id",sl);return q.order("order_date").order("no")})}catch(e){m.textContent="تعذر جلب الأوردرات";return}
+  if(!l.length){m.textContent="مفيش أوردرات بالحالة دي"+(sln?" عند "+sln:"")+".";return}
   const pages=Math.ceil(l.length/per);
   if(!printBatch(l,per)){m.textContent="اسمح بالنوافذ المنبثقة (Pop-ups) للموقع وجرّب تاني.";return}
-  m.textContent="اتجهّزت "+l.length+" بوليصة في "+pages+" صفحة.";
+  m.textContent="اتجهّزت "+l.length+" بوليصة"+(sln?" ("+sln+")":"")+" في "+pages+" صفحة.";
   if(chg&&st!=="preparing"){
-    if(!confirm("الطباعة اتفتحت. أحوّل الـ "+l.length+" أوردر لـ \"جاري التجهيز\" دلوقتي؟")){return}
+    if(!confirm("الطباعة اتفتحت. أحوّل الـ "+l.length+" أوردر"+(sln?" ("+sln+")":"")+" لـ \"جاري التجهيز\" دلوقتي؟")){return}
     let ok=0,bad=0;await Promise.all(l.map(async o=>{const {error}=await sb.from("orders").update({status:"preparing"}).eq("id",o.id);error?bad++:ok++}));
     m.textContent="اتطبعت "+l.length+" بوليصة. اتحوّل "+ok+" لجاري التجهيز"+(bad?"، و"+bad+" ما اتحولوش (صنف لسه مش متوفر أو صلاحية)":"")+".";await load();render();const m2=$("#bpm");if(m2)m2.textContent="اتطبعت "+l.length+" بوليصة. اتحوّل "+ok+" لجاري التجهيز"+(bad?"، و"+bad+" ما اتحولوش (صنف مش متوفر أو صلاحية)":"")+"."
   }
@@ -1529,7 +1529,7 @@ function bind(){
   on("#f_att","change",e=>{S.files=[...(S.files||[]),...e.files];e.value="";drawFA()});drawFA();
   on("[data-pr]","click",e=>printLabel(e.dataset.pr));
   on("[data-pr1]","click",e=>printOneOpen(e.dataset.pr1));
-  on("[data-bpo]","click",()=>{S.bpo=!S.bpo;render()});on("#bpgo","click",bpRun);on("#bps","change",e=>{S.bps=e.value});on("#bpn","change",e=>{S.bpn=Number(e.value)});on("#bpc","change",e=>{S.bpc=e.checked});
+  on("[data-bpo]","click",()=>{S.bpo=!S.bpo;render()});on("#bpgo","click",bpRun);on("#bps","change",e=>{S.bps=e.value});on("#bpl","change",e=>{S.bpl=e.value});on("#bpn","change",e=>{S.bpn=Number(e.value)});on("#bpc","change",e=>{S.bpc=e.checked});
   on("[data-wa]","change",e=>{waSend(e.dataset.wa,e.value);e.value=""});
   on("#f_phone","change",e=>showHist(e.value));
   if($("#f_phone")&&$("#f_phone").value)showHist($("#f_phone").value);
